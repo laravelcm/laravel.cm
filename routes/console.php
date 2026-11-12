@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Jobs\GenerateNewsDigestJob;
 use Illuminate\Support\Facades\Schedule;
 
 if (app()->environment('production')) {
@@ -15,7 +16,12 @@ if (app()->environment('production')) {
     Schedule::command('sitemap:forum-generate')->dailyAt('01:20');
     Schedule::command('sitemap:generate')->dailyAt('02:00');
     Schedule::command('horizon:snapshot')->everyFiveMinutes();
-    Schedule::command('ai:news-digest --provider=openai --model=gpt-4.1-mini --batch=5')->weeklyOn(5, '08:00');
+    Schedule::job(new GenerateNewsDigestJob(
+        provider: 'openai',
+        model: 'gpt-4.1-mini',
+        batchSize: 5,
+        sources: array_values(array_filter(config()->array('lcm.news_digest.default_sources'), is_string(...))),
+    ))->weeklyOn(5, '08:00');
 
     Schedule::command('sentinel:scan')->weeklyOn(1, '18:00');
     Schedule::command('sentinel:check-canonicals')->weeklyOn(1, '18:10');

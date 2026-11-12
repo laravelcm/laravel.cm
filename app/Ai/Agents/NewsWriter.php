@@ -29,7 +29,10 @@ final class NewsWriter implements Agent, HasTools
 
         if (is_array($decoded) && isset($decoded['articles']) && is_array($decoded['articles']) && filled($decoded['articles'])) {
             /** @var list<array{title: string, body: string, tags?: list<string>}> $articles */
-            $articles = $decoded['articles'];
+            $articles = array_values(array_filter(
+                $decoded['articles'],
+                fn (mixed $article): bool => is_array($article) && is_string($article['title'] ?? null) && is_string($article['body'] ?? null),
+            ));
 
             return $articles;
         }

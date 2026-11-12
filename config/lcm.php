@@ -82,7 +82,7 @@ return [
     | News Digest
     |--------------------------------------------------------------------------
     |
-    | Default RSS/Atom sources crawled by the AI news digest command.
+    | Default RSS/Atom sources crawled by the weekly AI news digest job.
     | Admins can override these from the cpanel before each generation.
     |
     */
