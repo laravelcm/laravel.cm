@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Gamify\Points\ThreadCreated;
 use App\Livewire\Components\Forum\ReplyForm;
 use App\Livewire\Pages\Forum\DetailThread;
+use App\Models\Reply;
 use App\Models\Thread;
 use Livewire\Livewire;
 
@@ -58,6 +59,25 @@ describe(DetailThread::class, function (): void {
 
         Livewire::test(ReplyForm::class, ['thread' => $thread])
             ->assertSuccessful();
+    });
+
+    it('does not let a clean reply be edited into spam', function (): void {
+        $user = $this->login();
+        $thread = Thread::factory()->create();
+        $reply = Reply::factory()->create(['user_id' => $user->id, 'body' => 'A perfectly honest reply']);
+        $reply->to($thread);
+        $reply->save();
+
+        $spam = collect(range(1, 12))
+            ->map(fn (int $index): string => sprintf('Lien %d : https://example.com/page-%d', $index, $index))
+            ->implode("\n");
+
+        Livewire::test(ReplyForm::class, ['thread' => $thread])
+            ->call('open', $reply->id)
+            ->set('body', $spam)
+            ->call('save');
+
+        expect($reply->fresh()->body)->toBe('A perfectly honest reply');
     });
 
     it('user can reply to thread', function (): void {

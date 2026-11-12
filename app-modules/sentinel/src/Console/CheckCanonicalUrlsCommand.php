@@ -51,13 +51,17 @@ final class CheckCanonicalUrlsCommand extends Command
                     return;
                 }
 
+                if (! $this->isPublicHttpsUrl($canonicalUrl)) {
+                    return;
+                }
+
                 \Illuminate\Support\Sleep::usleep(500_000);
 
                 try {
-                    $response = Http::retry(2, 1000)->timeout(10)->head($canonicalUrl);
+                    $response = Http::retry(2, 1000)->timeout(10)->withoutRedirecting()->head($canonicalUrl);
 
                     if ($response->status() === 405) {
-                        $response = Http::retry(2, 1000)->timeout(10)->get($canonicalUrl);
+                        $response = Http::retry(2, 1000)->timeout(10)->withoutRedirecting()->get($canonicalUrl);
                     }
 
                     if ($response->status() >= 400) {
@@ -76,6 +80,25 @@ final class CheckCanonicalUrlsCommand extends Command
         info($broken.' broken canonical URL(s) found.');
 
         return self::SUCCESS;
+    }
+
+    private function isPublicHttpsUrl(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (parse_url($url, PHP_URL_SCHEME) !== 'https' || ! is_string($host)) {
+            return false;
+        }
+
+        $host = mb_trim($host, '[]');
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) === false
+            ? (gethostbynamel($host) ?: [])
+            : [$host];
+
+        return array_all(
+            $addresses,
+            fn (string $address): bool => filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false,
+        );
     }
 
     private function recordIssue(Model&Scannable $model, string $canonicalUrl, int $statusCode): ContentIssue

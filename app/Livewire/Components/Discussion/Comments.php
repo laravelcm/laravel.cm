@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Components\Discussion;
 
 use App\Actions\Discussion\CreateDiscussionReplyAction;
+use App\Livewire\Traits\HandlesAuthorizationExceptions;
 use App\Livewire\Traits\RateLimitsContentCreation;
 use App\Models\Discussion;
 use App\Models\Reply;
@@ -18,6 +19,7 @@ use Livewire\Component;
 
 final class Comments extends Component
 {
+    use HandlesAuthorizationExceptions;
     use RateLimitsContentCreation;
 
     public Discussion $discussion;
@@ -26,8 +28,10 @@ final class Comments extends Component
 
     public function save(): void
     {
+        $this->authorize('create', Reply::class);
+
         $this->validate([
-            'body' => ['required', 'string', 'min:1'],
+            'body' => ['required', 'string', 'min:1', 'max:20000'],
         ]);
 
         $this->ensureIsNotSpammingContent(bucket: 'comment', maxAttempts: 10, decaySeconds: 300);

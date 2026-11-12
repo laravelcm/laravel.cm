@@ -10,7 +10,7 @@ use LinkFinder;
 
 final class MarkdownRenderer
 {
-    private const string CACHE_PREFIX = 'md:render:';
+    private const string CACHE_PREFIX = 'md:render:v2:';
 
     private const int CACHE_TTL_SECONDS = 86_400 * 7;
 

@@ -26,7 +26,7 @@ final class ReplyForm extends Component
 
     public bool $show = false;
 
-    #[Validate('required|min:10')]
+    #[Validate('required|min:10|max:20000')]
     public ?string $body = null;
 
     #[On('replyForm')]
@@ -86,6 +86,7 @@ final class ReplyForm extends Component
     public function updateReply(): void
     {
         $this->authorize('update', $this->reply);
+        $this->rejectIfContentIsSuspicious((string) $this->body);
 
         $this->reply?->update(['body' => $this->body]);
 

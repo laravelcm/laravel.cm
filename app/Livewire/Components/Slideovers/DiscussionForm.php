@@ -48,6 +48,8 @@ final class DiscussionForm extends SlideOverComponent
             ? Discussion::with('tags')->findOrFail($discussionId)
             : new Discussion;
 
+        abort_if($discussion->exists && Auth::user()?->cannot('update', $discussion), 403);
+
         $this->discussion = $discussion;
 
         $this->form->setDiscussion($this->discussion);
@@ -90,7 +92,7 @@ final class DiscussionForm extends SlideOverComponent
 
         $discussion = resolve(CreateOrUpdateDiscussionAction::class)->handle(
             data: [
-                'user_id' => $this->form->user_id,
+                'user_id' => $this->discussion->user_id ?? $user->id,
                 'title' => $this->form->title,
                 'slug' => $this->form->slug,
                 'locale' => $this->form->locale,

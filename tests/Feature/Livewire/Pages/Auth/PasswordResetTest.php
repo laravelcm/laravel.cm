@@ -75,3 +75,30 @@ test('password can be reset with valid token', function (): void {
         return true;
     });
 });
+
+test('an unknown email gets the same answer as a known one', function (): void {
+    Livewire::test(ForgotPassword::class)
+        ->set('email', 'nobody@example.com')
+        ->call('sendPasswordResetLink')
+        ->assertHasNoErrors()
+        ->assertSet('email', '');
+});
+
+test('an address cannot request reset links without limit', function (): void {
+    Notification::fake();
+
+    foreach (range(1, 5) as $attempt) {
+        Livewire::test(ForgotPassword::class)
+            ->set('email', sprintf('nobody-%d@example.com', $attempt))
+            ->call('sendPasswordResetLink');
+    }
+
+    $user = User::factory()->create();
+
+    Livewire::test(ForgotPassword::class)
+        ->set('email', $user->email)
+        ->call('sendPasswordResetLink')
+        ->assertHasErrors('email');
+
+    Notification::assertNothingSent();
+});

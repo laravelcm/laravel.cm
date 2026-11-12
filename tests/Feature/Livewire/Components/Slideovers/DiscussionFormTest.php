@@ -138,12 +138,25 @@ describe(DiscussionForm::class, function (): void {
         $discussion->tags()->attach($tags->modelKeys());
 
         Livewire::test(DiscussionForm::class, ['discussionId' => $discussion->id])
-            ->set('form.title', 'Updated discussion topic for testing authorization')
-            ->set('form.body', 'this is my kind body updated for testing authorization')
-            ->call('save')
-            ->assertStatus(200);
+            ->assertForbidden();
+    });
 
-        expect($discussion->fresh()->title)->not->toBe('Updated discussion topic for testing authorization');
+    it('never lets the author be chosen from the browser', function (): void {
+        $this->login();
+        $victim = User::factory()->create();
+        $tags = Tag::factory()->count(2)->create(['concerns' => ['discussion']]);
+
+        try {
+            Livewire::test(DiscussionForm::class)
+                ->set('form.user_id', $victim->id)
+                ->set('form.title', 'I have a question about laravel Cameroun')
+                ->set('form.body', 'this is my kind body for testing discussions')
+                ->set('form.tags', $tags->pluck('id')->toArray())
+                ->call('save');
+        } catch (Throwable) {
+        }
+
+        expect(Discussion::query()->where('user_id', $victim->id)->exists())->toBeFalse();
     });
 
     it('user can update their own discussion', function (): void {

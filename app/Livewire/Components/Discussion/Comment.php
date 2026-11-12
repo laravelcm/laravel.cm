@@ -24,6 +24,8 @@ final class Comment extends Component
 
     public function delete(): void
     {
+        $this->authorize('delete', $this->comment);
+
         DB::transaction(function (): void {
             /** @var User $commentAuthor */
             $commentAuthor = $this->comment->user;

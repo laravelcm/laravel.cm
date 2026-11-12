@@ -44,4 +44,22 @@ describe('Registration', function (): void {
 
         $this->assertGuest();
     });
+
+    test('an address cannot register accounts without limit', function (): void {
+        Mail::fake();
+
+        foreach (range(1, 20) as $attempt) {
+            Livewire::test(Register::class)->call('register');
+        }
+
+        Livewire::test(Register::class)
+            ->set('form.name', 'Jane Doe')
+            ->set('form.email', 'jane@example.com')
+            ->set('form.username', 'janedoe')
+            ->set('form.password', 'StrongP@ssw0rd123!')
+            ->call('register')
+            ->assertHasErrors('form.email');
+
+        $this->assertDatabaseMissing('users', ['email' => 'jane@example.com']);
+    });
 });

@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 use Laravel\Socialite\Contracts\User as SocialUser;
 use Laravelcm\Gamify\Traits\Gamify;
@@ -126,6 +127,12 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
             ]);
 
             $user->assignRole($role);
+        } elseif ($user->email_verified_at === null) {
+            $user->forceFill([
+                'password' => null,
+                'remember_token' => Str::random(60),
+                'email_verified_at' => now(),
+            ])->save();
         }
 
         return $user;
@@ -182,7 +189,7 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if (str_ends_with($this->email, '@laravel.cm') && $this->isModerator()) {
+        if (str_ends_with($this->email, '@laravel.cm') && $this->hasVerifiedEmail() && $this->isModerator()) {
             return true;
         }
 

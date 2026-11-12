@@ -26,6 +26,14 @@ describe(ArticleForm::class, function (): void {
             ->assertStatus(302);
     });
 
+    it('does not open the draft of another author', function (): void {
+        $draft = Article::factory()->create();
+
+        Livewire::actingAs(User::factory()->create(['email_verified_at' => now()]))
+            ->test(ArticleForm::class, ['articleId' => $draft->id])
+            ->assertForbidden();
+    });
+
     it('dispatches telegram notification only on first submission', function (): void {
         Event::fake([ArticleWasSubmittedForApproval::class]);
 

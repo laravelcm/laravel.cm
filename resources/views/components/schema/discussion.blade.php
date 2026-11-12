@@ -34,14 +34,14 @@
   "@graph": [
     {
       "@type": "DiscussionForumPosting",
-      "headline": {{ Js::from($discussion->title) }},
-      "text": {{ Js::from(strip_tags($discussion->body)) }},
-      "datePublished": {{ Js::from($discussion->created_at->toIso8601String()) }},
-      "dateModified": {{ Js::from($discussion->updated_at->toIso8601String()) }},
+      "headline": {!! Js::encode($discussion->title) !!},
+      "text": {!! Js::encode(strip_tags($discussion->body)) !!},
+      "datePublished": {!! Js::encode($discussion->created_at->toIso8601String()) !!},
+      "dateModified": {!! Js::encode($discussion->updated_at->toIso8601String()) !!},
       "author": {
         "@type": "Person",
-        "name": {{ Js::from($discussion->user->name) }},
-        "url": {{ Js::from(route('profile', $discussion->user->username)) }}
+        "name": {!! Js::encode($discussion->user->name) !!},
+        "url": {!! Js::encode(route('profile', $discussion->user->username)) !!}
       },
       "interactionStatistic": [
         {
@@ -55,11 +55,11 @@
           "userInteractionCount": {{ $discussion->reactions_count ?? 0 }}
         }
       ],
-      "comment": {!! json_encode($comments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+      "comment": {!! Js::encode($comments, JSON_UNESCAPED_SLASHES) !!}
     },
     {
       "@type": "BreadcrumbList",
-      "itemListElement": {!! json_encode($breadcrumbItems, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+      "itemListElement": {!! Js::encode($breadcrumbItems, JSON_UNESCAPED_SLASHES) !!}
     }
   ]
 }

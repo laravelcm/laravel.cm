@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Forms;
 
+use App\Livewire\Traits\RateLimitsByIp;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,6 +15,8 @@ use Livewire\Form;
 
 final class LoginForm extends Form
 {
+    use RateLimitsByIp;
+
     #[Validate('required|string|email')]
     public string $email = '';
 
@@ -29,6 +32,7 @@ final class LoginForm extends Form
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+        $this->ensureIpIsNotRateLimited(bucket: 'login', maxAttempts: 30, decaySeconds: 600, field: 'form.email');
 
         if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
             RateLimiter::hit($this->throttleKey());

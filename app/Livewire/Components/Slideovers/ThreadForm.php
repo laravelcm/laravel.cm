@@ -49,6 +49,8 @@ final class ThreadForm extends SlideOverComponent
             ? Thread::with('channels')->findOrFail($threadId)
             : new Thread;
 
+        abort_if($thread->exists && Auth::user()?->cannot('update', $thread), 403);
+
         $this->thread = $thread;
 
         $this->form->setThread($this->thread);
@@ -89,7 +91,7 @@ final class ThreadForm extends SlideOverComponent
         $this->rejectIfContentIsSuspicious($this->form->body, $this->form->title);
 
         $data = [
-            'user_id' => $this->form->user_id,
+            'user_id' => $this->thread->user_id ?? $user->id,
             'title' => $this->form->title,
             'slug' => $this->form->slug,
             'locale' => $this->form->locale,

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\PostThreadToTelegram;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -106,13 +107,34 @@ describe(ThreadForm::class, function (): void {
         $thread->channels()->attach($channels->modelKeys());
 
         Livewire::test(ThreadForm::class, ['threadId' => $thread->id])
-            ->set('form.title', 'Updated thread question')
-            ->set('form.body', 'this is my kind body updated')
-            ->call('save')
-            ->assertStatus(200);
-
-        expect($thread->fresh()->title)->not->toBe('Updated thread question');
+            ->assertForbidden();
     });
+
+    it('never lets the author be chosen from the browser', function (): void {
+        $user = $this->login();
+        $victim = User::factory()->create();
+        $channels = Channel::query()->take(2)->get();
+
+        try {
+            Livewire::test(ThreadForm::class)
+                ->set('form.user_id', $victim->id)
+                ->set('form.title', 'I have a question about laravel Cameroun')
+                ->set('form.body', 'this is my kind body')
+                ->set('form.channels', $channels->pluck('id')->toArray())
+                ->call('save');
+        } catch (Throwable) {
+        }
+
+        expect(Thread::query()->where('user_id', $victim->id)->exists())->toBeFalse();
+    });
+
+    it('never lets the edited thread be swapped from the browser', function (): void {
+        $user = $this->login();
+        $thread = Thread::factory()->create(['user_id' => $user->id]);
+
+        Livewire::test(ThreadForm::class, ['threadId' => $thread->id])
+            ->set('form.id', Thread::factory()->create()->id);
+    })->throws(CannotUpdateLockedPropertyException::class);
 
     it('dispatches thread created event when creating a new thread', function (): void {
         Event::fake();
