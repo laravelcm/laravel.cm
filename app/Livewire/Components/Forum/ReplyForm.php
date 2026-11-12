@@ -66,9 +66,15 @@ final class ReplyForm extends Component
         $this->redirectRoute('forum.show', $this->thread, navigate: true);
     }
 
-    public function createReply(): void
+    public function render(): View
+    {
+        return view('livewire.components.forum.reply-form');
+    }
+
+    private function createReply(): void
     {
         $this->authorize('create', Reply::class);
+        abort_if($this->thread->isConversationOld(), 403);
         $this->ensureIsNotSpammingContent(bucket: 'reply', maxAttempts: 10, decaySeconds: 300);
         $this->rejectIfContentIsSuspicious((string) $this->body);
 
@@ -83,7 +89,7 @@ final class ReplyForm extends Component
         );
     }
 
-    public function updateReply(): void
+    private function updateReply(): void
     {
         $this->authorize('update', $this->reply);
         $this->rejectIfContentIsSuspicious((string) $this->body);
@@ -94,10 +100,5 @@ final class ReplyForm extends Component
             text: __('notifications.reply.updated'),
             variant: 'success'
         );
-    }
-
-    public function render(): View
-    {
-        return view('livewire.components.forum.reply-form');
     }
 }

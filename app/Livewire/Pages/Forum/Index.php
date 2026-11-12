@@ -11,17 +11,16 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
 
 #[Layout('layouts.forum')]
 final class Index extends Component
 {
     use WithLocale;
-    use WithoutUrlPagination;
     use WithPagination;
 
     #[Url]
@@ -46,6 +45,7 @@ final class Index extends Component
 
     public string $search = '';
 
+    #[Locked]
     public int $perPage = 20;
 
     public function mount(): void
@@ -59,10 +59,14 @@ final class Index extends Component
     public function reloadThreads(?int $channelId): void
     {
         $this->currentChannel = filled($channelId) ? Channel::query()->find($channelId) : null;
+        $this->channel = $this->currentChannel?->slug;
 
         $this->resetPage();
+    }
 
-        $this->dispatch('render');
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
     }
 
     #[On('redirectToLogin')]
@@ -94,12 +98,14 @@ final class Index extends Component
         $query = $this->applyUnAnswer($query);
         $query = $this->applySorting($query);
 
-        $threads = $query->paginate($this->perPage);
+        $threads = $query->paginate($this->perPage)->withQueryString();
+
+        seo(['description' => __('pages/forum.meta_description')]);
 
         return view('livewire.pages.forum.index', [
             'threads' => $threads,
         ])
-            ->title(__('pages/forum.channel_title', ['channel' => filled($this->currentChannel) ? ' ~ '.$this->currentChannel->name : '']));
+            ->title(mb_trim(__('pages/forum.channel_title', ['channel' => filled($this->currentChannel) ? '~ '.$this->currentChannel->name : ''])));
     }
 
     /**

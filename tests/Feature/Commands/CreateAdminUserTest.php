@@ -32,3 +32,18 @@ it('rejects a password confirmation that does not match', function (): void {
 
     expect(User::query()->where('email', 'root@laravel.cm')->exists())->toBeFalse();
 });
+
+it('fails without creating anything when the email is already taken', function (): void {
+    User::factory()->create(['email' => 'root@laravel.cm']);
+
+    $this->artisan(CreateAdminUser::class)
+        ->expectsQuestion('Email Address', 'root@laravel.cm')
+        ->expectsQuestion('Name', 'Root')
+        ->expectsQuestion('Username', 'root')
+        ->expectsQuestion('Password', 'secret-password')
+        ->expectsQuestion('Confirm Password', 'secret-password')
+        ->doesntExpectOutputToContain('User created successfully.')
+        ->assertFailed();
+
+    expect(User::query()->where('email', 'root@laravel.cm')->count())->toBe(1);
+});

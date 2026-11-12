@@ -11,20 +11,20 @@ use App\Traits\WithLocale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
 
 final class Index extends Component
 {
     use WithLocale;
-    use WithoutUrlPagination;
     use WithPagination;
 
     #[Url(as: 'tag', except: '')]
     public string $currentTag = '';
 
+    #[Locked]
     public string $sortBy = 'recent';
 
     public function validSort(string $sort): bool
@@ -80,9 +80,15 @@ final class Index extends Component
             $query->forTag($this->currentTag);
         }
 
-        $query->{$this->sortBy}();
+        match ($this->sortBy) {
+            'popular' => $query->popular(),
+            'active' => $query->active(),
+            default => $query->recent(),
+        };
 
-        $discussions = $query->simplePaginate(12);
+        $discussions = $query->simplePaginate(12)->withQueryString();
+
+        seo(['description' => __('pages/discussion.meta_description')]);
 
         return view('livewire.pages.discussions.index', [
             'discussions' => $discussions,

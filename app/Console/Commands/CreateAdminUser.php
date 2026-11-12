@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\User;
-use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 
 use function Laravel\Prompts\error;
@@ -23,14 +21,20 @@ use function Laravel\Prompts\text;
 #[Signature('lcm:admin')]
 final class CreateAdminUser extends Command
 {
-    public function handle(): void
+    public function handle(): int
     {
         intro('Create Admin User.');
-        $this->createUser();
+
+        if (! $this->createUser()) {
+            return self::FAILURE;
+        }
+
         outro('User created successfully.');
+
+        return self::SUCCESS;
     }
 
-    protected function createUser(): void
+    protected function createUser(): bool
     {
         $email = text(label: 'Email Address', default: 'admin@laravel.cm', required: true);
         $name = text(label: 'Name', default: 'Laravel Cameroun', required: true);
@@ -52,12 +56,14 @@ final class CreateAdminUser extends Command
             'email_verified_at' => now()->toDateTimeString(),
         ];
 
-        try {
-            $user = User::query()->create($userData);
+        if (User::query()->where('email', $email)->orWhere('username', $username)->exists()) {
+            error('A user with this email or username already exists.');
 
-            $user->assignRole('admin');
-        } catch (Exception|QueryException $e) {
-            error($e->getMessage());
+            return false;
         }
+
+        User::query()->create($userData)->assignRole('admin');
+
+        return true;
     }
 }

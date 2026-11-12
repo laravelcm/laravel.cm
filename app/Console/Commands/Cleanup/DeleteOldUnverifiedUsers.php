@@ -9,6 +9,7 @@ use App\Notifications\SendEMailToDeletedUser;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Notification;
 
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\note;
@@ -27,10 +28,9 @@ final class DeleteOldUnverifiedUsers extends Command
 
         $users = $query->get();
 
-        if ($users->isNotEmpty()) {
-            foreach ($users as $user) {
-                $user->notify((new SendEMailToDeletedUser)->delay(now()->addMinutes(5)));
-            }
+        foreach ($users as $user) {
+            Notification::route('mail', $user->email)
+                ->notify((new SendEMailToDeletedUser)->delay(now()->addMinutes(5)));
         }
 
         $count = $query->toBase()->delete();

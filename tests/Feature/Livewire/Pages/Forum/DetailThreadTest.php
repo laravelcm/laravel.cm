@@ -7,6 +7,8 @@ use App\Livewire\Components\Forum\ReplyForm;
 use App\Livewire\Pages\Forum\DetailThread;
 use App\Models\Reply;
 use App\Models\Thread;
+use CyrildeWit\EloquentViewable\Recording\Jobs\RecordViewJob;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 describe(DetailThread::class, function (): void {
@@ -15,6 +17,16 @@ describe(DetailThread::class, function (): void {
 
         Livewire::test(DetailThread::class, ['thread' => $thread])
             ->assertStatus(200);
+    });
+
+    it('hands the view over to the queue instead of writing it during the request', function (): void {
+        Queue::fake();
+        $thread = Thread::factory()->create();
+
+        Livewire::test(DetailThread::class, ['thread' => $thread])->assertOk();
+
+        Queue::assertPushed(RecordViewJob::class);
+        expect($thread->views()->count())->toBe(0);
     });
 
     it('user can delete his own thread', function (): void {
@@ -86,7 +98,7 @@ describe(DetailThread::class, function (): void {
 
         Livewire::test(ReplyForm::class, ['thread' => $thread])
             ->set('body', 'This is a reply body')
-            ->call('createReply');
+            ->call('save');
 
         $thread->fresh();
 
@@ -94,5 +106,17 @@ describe(DetailThread::class, function (): void {
             ->toBe(1)
             ->and($thread->replies->first()->user->id)
             ->toBe($user->id);
+    });
+
+    it('refuses a reply on a thread whose conversation is old', function (): void {
+        $this->login();
+        $thread = Thread::factory()->create(['created_at' => now()->subMonths(7)]);
+
+        Livewire::test(ReplyForm::class, ['thread' => $thread])
+            ->set('body', 'This is a reply body')
+            ->call('save')
+            ->assertForbidden();
+
+        expect($thread->replies()->count())->toBe(0);
     });
 })->group('forum');

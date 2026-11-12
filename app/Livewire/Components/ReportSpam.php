@@ -8,34 +8,56 @@ use App\Actions\ReportSpamAction;
 use App\Contracts\SpamReportableContract;
 use App\Exceptions\CanReportSpamException;
 use App\Livewire\Traits\HandlesAuthorizationExceptions;
+use App\Livewire\Traits\RateLimitsContentCreation;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 final class ReportSpam extends Component
 {
     use HandlesAuthorizationExceptions;
+    use RateLimitsContentCreation;
 
-    public SpamReportableContract $model;
+    public const string MODAL_NAME = 'confirm-report-spam';
 
+    #[Locked]
+    public ?SpamReportableContract $model = null;
+
+    #[Validate('nullable|string|max:255')]
     public ?string $reason = null;
 
-    public function getModalName(): string
+    #[On('report-spam')]
+    public function confirmReport(string $type, int $id): void
     {
-        return 'confirm-report-spam-'.$this->getId();
-    }
+        $modelClass = Relation::getMorphedModel($type);
 
-    public function confirmReport(): void
-    {
-        $this->authorize('report', $this->model);
+        abort_unless($modelClass !== null && is_subclass_of($modelClass, SpamReportableContract::class), 404);
 
-        Flux::modal($this->getModalName())->show();
+        /** @var Model&SpamReportableContract $model */
+        $model = $modelClass::query()->findOrFail($id);
+
+        $this->authorize('report', $model);
+
+        $this->model = $model;
+        $this->reset('reason');
+
+        Flux::modal(self::MODAL_NAME)->show();
     }
 
     public function report(): void
     {
+        $this->validate();
+        $this->ensureIsNotSpammingContent(bucket: 'spam-report', maxAttempts: 5, decaySeconds: 600);
+
+        abort_if(! $this->model instanceof SpamReportableContract, 404);
+
         $this->authorize('report', $this->model);
         /** @var User $user */
         $user = Auth::user();
@@ -54,7 +76,7 @@ final class ReportSpam extends Component
 
             $this->reset('reason');
 
-            Flux::modal($this->getModalName())->close();
+            Flux::modal(self::MODAL_NAME)->close();
         } catch (CanReportSpamException $canReportSpamException) {
             Flux::toast(
                 text: $canReportSpamException->getMessage(),

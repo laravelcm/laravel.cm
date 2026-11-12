@@ -25,6 +25,7 @@ final class NotifyContentIssuesCommand extends Command
 
         $issues = ContentIssue::query()
             ->where('status', IssueStatus::Detected)
+            ->whereHasMorph('issueable', '*')
             ->with('issueable.user')
             ->get();
 

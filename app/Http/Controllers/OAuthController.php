@@ -86,8 +86,8 @@ final class OAuthController extends Controller
         }
 
         $user->providers()
-            ->where('provider', $provider)
-            ->update([
+            ->firstWhere('provider', $provider)
+            ?->update([
                 'token' => $socialiteUser->token,
                 'avatar' => $socialiteUser->avatar,
             ]);
