@@ -21,7 +21,7 @@
     <div class="relative flex-1 p-4 overflow-hidden max-lg:hidden">
         <img
             class="absolute h-32 z-20 right-20 top-32 -translate-y-1/2 md:translate-x-6 animate-cube"
-            src="https://picperf.io/https://laravel-news.com/images/cube.svg"
+            src="{{ asset('images/cube.svg') }}"
             alt="Cube"
         />
 

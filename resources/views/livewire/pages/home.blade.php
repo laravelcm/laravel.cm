@@ -360,6 +360,6 @@
     </div>
 
     @if (config('services.github.token'))
-        <livewire:components.github-repositories />
+        <livewire:components.github-repositories lazy />
     @endif
 </div>

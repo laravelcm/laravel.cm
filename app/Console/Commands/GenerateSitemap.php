@@ -10,6 +10,7 @@ use App\Models\Tag;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\SitemapIndex;
 use Spatie\Sitemap\Tags\Url;
@@ -54,11 +55,16 @@ final class GenerateSitemap extends Command
 
         $sitemap->writeToFile(public_path('sitemaps/base_sitemap.xml'));
 
-        SitemapIndex::create()
-            ->add('/sitemaps/base_sitemap.xml')
-            ->add('/sitemaps/discussion_sitemap.xml')
-            ->add('/sitemaps/forum_sitemap.xml')
-            ->add('/sitemaps/blog_sitemap.xml')
-            ->writeToFile(public_path('sitemaps/sitemap.xml'));
+        $index = SitemapIndex::create()->add('/sitemaps/base_sitemap.xml');
+
+        foreach (['discussion', 'forum', 'blog'] as $section) {
+            $path = sprintf('sitemaps/%s_sitemap.xml', $section);
+
+            if (File::exists(public_path($path))) {
+                $index->add('/'.$path);
+            }
+        }
+
+        $index->writeToFile(public_path('sitemaps/sitemap.xml'));
     }
 }

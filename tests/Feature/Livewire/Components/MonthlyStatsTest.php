@@ -53,6 +53,25 @@ describe(MonthlyStats::class, function (): void {
         expect($articleQueries)->toHaveCount(1);
     });
 
+    it('counts discussions by creation month when no date column is given', function (): void {
+        collect(['2026-05-04', '2026-04-20', '2026-04-21'])
+            ->each(fn (string $createdAt) => Discussion::factory()->create([
+                'user_id' => $this->user->id,
+                'created_at' => $createdAt,
+            ]));
+
+        $component = Livewire::test(MonthlyStats::class, [
+            'user' => $this->user,
+            'modelClass' => Discussion::class,
+            'title' => 'Discussions',
+            'icon' => 'phosphor-chats-duotone',
+        ])->instance();
+
+        expect($component->count)->toBe(3)
+            ->and($component->percentChange)->toBe(-50.0)
+            ->and($component->sparklineData)->toBe([0, 0, 0, 0, 0, 0, 0, 2, 1]);
+    });
+
     it('does not let the browser change the queried model or columns', function (string $property, string $value): void {
         Livewire::test(MonthlyStats::class, $this->parameters)->set($property, $value);
     })->with([

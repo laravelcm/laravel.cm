@@ -6,10 +6,12 @@ use App\Actions\GetGithubRepositoriesAction;
 use App\Data\RepositoryData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 describe(GetGithubRepositoriesAction::class, function (): void {
     beforeEach(function (): void {
         Cache::flush();
+        Sleep::fake();
     });
 
     it('keeps only the showcased repositories that are not forks', function (): void {

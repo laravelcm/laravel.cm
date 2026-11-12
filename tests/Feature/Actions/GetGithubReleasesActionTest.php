@@ -6,10 +6,12 @@ use App\Actions\GetGithubReleasesAction;
 use App\Data\ReleaseData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 describe(GetGithubReleasesAction::class, function (): void {
     beforeEach(function (): void {
         Cache::flush();
+        Sleep::fake();
     });
 
     it('fetches published releases from github and hydrates them into release data', function (): void {

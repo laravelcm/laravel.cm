@@ -10,7 +10,6 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Promptable;
 use Laravel\Ai\Responses\StreamableAgentResponse;
 use Laravel\Ai\Streaming\Events\TextDelta;
-use Laravel\Ai\Streaming\Events\ToolCall;
 use Laravel\Ai\Streaming\Events\ToolResult;
 
 final class NewsWriter implements Agent, HasTools
@@ -44,14 +43,11 @@ final class NewsWriter implements Agent, HasTools
     public static function readStream(StreamableAgentResponse $stream, callable $onSourceFetched): string
     {
         $responseText = '';
-        $pendingUrls = [];
 
         foreach ($stream as $event) {
-            if ($event instanceof ToolCall) {
-                $url = $event->toolCall->arguments['url'] ?? null;
-                $pendingUrls[] = is_string($url) ? $url : 'unknown';
-            } elseif ($event instanceof ToolResult) {
-                $onSourceFetched(array_shift($pendingUrls) ?? 'unknown', $event->successful);
+            if ($event instanceof ToolResult) {
+                $url = $event->toolResult->arguments['url'] ?? null;
+                $onSourceFetched(is_string($url) ? $url : 'unknown', $event->successful);
             } elseif ($event instanceof TextDelta) {
                 $responseText .= $event->delta;
             }

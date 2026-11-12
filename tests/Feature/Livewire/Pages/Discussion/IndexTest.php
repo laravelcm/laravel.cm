@@ -6,6 +6,7 @@ use App\Livewire\Pages\Discussions\Index;
 use App\Models\Discussion;
 use App\Models\Reaction;
 use App\Models\Reply;
+use App\Models\Tag;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -63,5 +64,15 @@ describe(Index::class, function (): void {
         $page = Livewire::test(Index::class)->call('sort', 'active');
 
         expect($page->viewData('discussions')->first()->id)->toBe($answered->id);
+    });
+
+    it('keeps the selected tag in the link to the next page', function (): void {
+        $tag = Tag::factory()->create(['concerns' => ['discussion']]);
+
+        Discussion::factory()->count(13)->create()->each(fn (Discussion $discussion) => $discussion->tags()->attach($tag));
+
+        $this->get(route('discussions.index', ['tag' => $tag->slug]))
+            ->assertOk()
+            ->assertSee('tag='.$tag->slug.'&amp;page=2', escape: false);
     });
 });

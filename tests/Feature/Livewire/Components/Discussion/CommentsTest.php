@@ -57,4 +57,33 @@ describe(Comments::class, function (): void {
 
         expect($queriesToRender(5))->toBe($queriesToRender(1));
     });
+
+    it('renders comments and their answers for a member with as many queries as one comment', function (): void {
+        $this->login();
+
+        $queriesToRender = function (int $comments): int {
+            $discussion = Discussion::factory()->create();
+
+            Reply::factory()->count($comments)->create()->each(function (Reply $comment) use ($discussion): void {
+                $comment->to($discussion);
+                $comment->save();
+
+                $answer = Reply::factory()->create();
+                $answer->to($comment);
+                $answer->save();
+            });
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            Livewire::test(Comments::class, ['discussion' => $discussion->fresh()]);
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+
+        // The first render of a member also loads roles and permissions, cached for the next ones.
+        $queriesToRender(1);
+
+        expect($queriesToRender(5))->toBe($queriesToRender(1));
+    });
 });

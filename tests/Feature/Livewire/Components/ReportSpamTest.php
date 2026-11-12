@@ -82,13 +82,27 @@ describe(ReportSpam::class, function (): void {
         expect(SpamReport::query()->count())->toBe(0);
     });
 
+    it('refuses a report sent before any content was confirmed', function (): void {
+        $this->login();
+
+        Livewire::test(ReportSpam::class)
+            ->call('report')
+            ->assertNotFound();
+
+        expect(SpamReport::query()->count())->toBe(0);
+    });
+
     it('stops a user who reports content in bulk', function (): void {
         Notification::fake();
         $this->login();
 
-        Thread::factory()->count(6)->create()->each(function (Thread $thread): void {
-            Livewire::test(ReportSpam::class, ['model' => $thread])->call('report');
+        Thread::factory()->count(5)->create()->each(function (Thread $thread): void {
+            Livewire::test(ReportSpam::class, ['model' => $thread])->call('report')->assertHasNoErrors();
         });
+
+        Livewire::test(ReportSpam::class, ['model' => Thread::factory()->create()])
+            ->call('report')
+            ->assertHasErrors('form');
 
         expect(SpamReport::query()->count())->toBe(5);
     });

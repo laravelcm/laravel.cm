@@ -47,3 +47,18 @@ it('fails without creating anything when the email is already taken', function (
 
     expect(User::query()->where('email', 'root@laravel.cm')->count())->toBe(1);
 });
+
+it('fails without creating anything when the username is already taken', function (): void {
+    User::factory()->create(['username' => 'root']);
+
+    $this->artisan(CreateAdminUser::class)
+        ->expectsQuestion('Email Address', 'root@laravel.cm')
+        ->expectsQuestion('Name', 'Root')
+        ->expectsQuestion('Username', 'root')
+        ->expectsQuestion('Password', 'secret-password')
+        ->expectsQuestion('Confirm Password', 'secret-password')
+        ->doesntExpectOutputToContain('User created successfully.')
+        ->assertFailed();
+
+    expect(User::query()->where('email', 'root@laravel.cm')->exists())->toBeFalse();
+});
