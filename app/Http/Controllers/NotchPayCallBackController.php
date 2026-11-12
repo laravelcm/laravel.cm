@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use NotchPay\NotchPay;
 use NotchPay\Payment;
+use UnexpectedValueException;
 
 final class NotchPayCallBackController extends Controller
 {
@@ -26,7 +27,6 @@ final class NotchPayCallBackController extends Controller
             return redirect(route('sponsors'));
         }
 
-        /** @var Transaction $transaction */
         $transaction = Transaction::query()
             ->where('transaction_reference', $reference)
             ->firstOrFail();
@@ -35,17 +35,14 @@ final class NotchPayCallBackController extends Controller
             return redirect(route('sponsors'));
         }
 
-        /** @var string $apiKey */
-        $apiKey = config('lcm.notch-pay-public-token');
-        NotchPay::setApiKey($apiKey);
+        NotchPay::setApiKey(config()->string('lcm.notch-pay-public-token'));
 
         try {
-            $verifyTransaction = Payment::verify(reference: $reference);
-            /** @var string $remoteStatus */
-            $remoteStatus = $verifyTransaction->transaction->status; // @phpstan-ignore-line
+            $remoteStatus = data_get(Payment::verify(reference: $reference), 'transaction.status');
+
+            throw_unless(is_string($remoteStatus), UnexpectedValueException::class, 'NotchPay verification returned no transaction status.');
 
             $shouldDispatchPayment = DB::transaction(function () use ($transaction, $remoteStatus): bool {
-                /** @var Transaction $fresh */
                 $fresh = Transaction::query()
                     ->lockForUpdate()
                     ->findOrFail($transaction->id);
@@ -70,9 +67,7 @@ final class NotchPayCallBackController extends Controller
             }
 
             if ($shouldDispatchPayment) {
-                /** @var Transaction $refreshed */
-                $refreshed = $transaction->fresh();
-                event(new SponsoringPaymentInitialize($refreshed));
+                event(new SponsoringPaymentInitialize($transaction->refresh()));
 
                 Cache::forget(key: 'sponsors');
 

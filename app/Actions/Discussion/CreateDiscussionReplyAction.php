@@ -6,23 +6,22 @@ namespace App\Actions\Discussion;
 
 use App\Events\CommentWasAdded;
 use App\Gamify\Points\ReplyCreated;
+use App\Models\Discussion;
 use App\Models\Reply;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 
 final class CreateDiscussionReplyAction
 {
-    public function __invoke(string $body, User $user, Model $model): Reply
+    public function __invoke(string $body, User $user, Discussion $discussion): Reply
     {
         $reply = new Reply(['body' => $body]);
         $reply->authoredBy($user);
-        $reply->to($model);
+        $reply->to($discussion);
         $reply->save();
 
         $user->givePoint(new ReplyCreated($reply, $user));
 
-        // On envoie un event pour une nouvelle réponse à tous les abonnés de la discussion
-        event(new CommentWasAdded($reply, $model)); // @phpstan-ignore-line
+        event(new CommentWasAdded($reply, $discussion));
 
         return $reply;
     }

@@ -7,13 +7,15 @@ namespace App\Models;
 use App\Exceptions\CannotAddChannelToChild;
 use App\Models\Traits\HasPublicId;
 use App\Models\Traits\HasSlug;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
-use Illuminate\Support\Collection;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -28,6 +30,8 @@ use Spatie\Translatable\HasTranslations;
  * @property-read Collection<int, Channel> $items
  * @property-read Collection<int, Thread> $threads
  */
+#[Unguarded]
+#[RouteKey('slug')]
 final class Channel extends Model
 {
     use HasFactory;
@@ -39,17 +43,9 @@ final class Channel extends Model
         'description',
     ];
 
-    protected $guarded = [];
-
     public function getLocale(): string
     {
-        // @phpstan-ignore-next-line nullCoalesce.expr
-        return app()->getLocale() ?? config('app.fallback_locale', 'fr');
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
+        return app()->getLocale();
     }
 
     public function hasItems(): bool

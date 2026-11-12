@@ -61,7 +61,7 @@ final class GenerateNewsDigest extends Page
 
     protected static ?string $title = 'Digest IA';
 
-    protected ?string $subheading = 'Générez automatiquement des articles de veille technologique en parcourant vos sources RSS via l\'IA.';
+    protected ?string $subheading = "Générez automatiquement des articles de veille technologique en parcourant vos sources RSS via l'IA.";
 
     protected static ?int $navigationSort = 10;
 

@@ -15,11 +15,6 @@ use Illuminate\Support\Collection;
 trait HasSubscribers
 {
     /**
-     * It's important to name the relationship the same as the method because otherwise
-     * eager loading of the polymorphic relationship will fail on queued jobs.
-     *
-     * @see https://github.com/laravelio/laravel.io/issues/350
-     *
      * @return MorphMany<Subscribe, $this>
      */
     public function subscribes(): MorphMany

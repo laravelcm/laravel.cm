@@ -23,7 +23,7 @@ final class SortByFilter extends AbstractFilter
      * @param  Builder<Thread>  $builder
      * @return Builder<Thread>
      */
-    public function filter(Builder $builder, mixed $value): Builder
+    public function filter(Builder $builder, string $value): Builder
     {
         $value = $this->resolveFilterValue($value);
 

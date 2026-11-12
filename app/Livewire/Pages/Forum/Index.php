@@ -102,6 +102,10 @@ final class Index extends Component
             ->title(__('pages/forum.channel_title', ['channel' => filled($this->currentChannel) ? ' ~ '.$this->currentChannel->name : '']));
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applyPopular(Builder $query): Builder
     {
         if (filled($this->popular)) {
@@ -113,6 +117,10 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applySearch(Builder $query): Builder
     {
         if (filled($this->search)) {
@@ -124,13 +132,17 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applySolved(Builder $query): Builder
     {
         if (filled($this->solved)) {
-            // @phpstan-ignore-next-line
             $query = match ($this->solved) {
-                'no' => $query->scopes('unresolved'),
-                'yes' => $query->scopes('resolved'),
+                'no' => $query->unresolved(),
+                'yes' => $query->resolved(),
+                default => $query,
             };
 
             return $query->withCount('replies')->withViewsCount();
@@ -139,15 +151,23 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applyLocale(Builder $query): Builder
     {
         if (filled($this->locale)) {
-            $query->forLocale($this->locale); // @phpstan-ignore-line
+            $query->forLocale($this->locale);
         }
 
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applyAuthor(Builder $query): Builder
     {
         if (Auth::check() && $this->user) {
@@ -159,15 +179,23 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applyChannel(Builder $query): Builder
     {
         if ($this->currentChannel?->id) {
-            return $query->scopes(['channel' => $this->currentChannel]);
+            return $query->channel($this->currentChannel);
         }
 
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applySubscribe(Builder $query): Builder
     {
         if (Auth::check() && $this->subscribe) {
@@ -179,6 +207,10 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applyUnAnswer(Builder $query): Builder
     {
         if (filled($this->unAnswered)) {
@@ -188,6 +220,10 @@ final class Index extends Component
         return $query;
     }
 
+    /**
+     * @param  Builder<Thread>  $query
+     * @return Builder<Thread>
+     */
     protected function applySorting(Builder $query): Builder
     {
         return filled($this->popular)

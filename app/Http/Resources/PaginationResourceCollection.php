@@ -4,11 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 abstract class PaginationResourceCollection extends ResourceCollection
 {
-    public function __construct($resource, public $filters = [])
+    /** @var array<string, int|string|null> */
+    public array $pagination;
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  LengthAwarePaginator<int, TModel>  $resource
+     * @param  array<string, mixed>  $filters
+     */
+    public function __construct(LengthAwarePaginator $resource, public array $filters = [])
     {
         $this->pagination = [
             'total' => $resource->total(),
@@ -23,8 +34,6 @@ abstract class PaginationResourceCollection extends ResourceCollection
             'totalPages' => $resource->lastPage(),
         ];
 
-        $resource = $resource->getCollection();
-
-        parent::__construct($resource);
+        parent::__construct($resource->getCollection());
     }
 }

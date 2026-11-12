@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Discussion;
 use App\Models\Subscribe;
 use App\Models\Thread;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,10 @@ final class SubscriptionController extends Controller
             ->where('subscribeable_type', $type)
             ->firstOrFail();
 
-        return redirect(route_to_reply_able($subscribe->subscribeAble));
+        $subscribeAble = $subscribe->subscribeAble;
+
+        abort_unless($subscribeAble instanceof Thread || $subscribeAble instanceof Discussion, 404);
+
+        return redirect(route_to_reply_able($subscribeAble));
     }
 }

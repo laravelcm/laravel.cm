@@ -6,16 +6,18 @@ namespace App\Console\Commands;
 
 use App\Mail\SendMailToUnVerifiedUsers;
 use App\Models\User;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-#[\Illuminate\Console\Attributes\Description('Send mails to unverified users to prevent from a deletion account.')]
-#[\Illuminate\Console\Attributes\Signature('lcm:send-unverified-mails')]
+#[Description('Send mails to unverified users to prevent from a deletion account.')]
+#[Signature('lcm:send-unverified-mails')]
 final class SendUnVerifiedMails extends Command
 {
     public function handle(): void
     {
-        foreach (User::query()->scopes('unVerifiedUsers')->get() as $user) {
+        foreach (User::query()->unVerifiedUsers()->get() as $user) {
             Mail::to($user)->send(new SendMailToUnVerifiedUsers($user));
         }
     }

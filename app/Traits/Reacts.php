@@ -36,7 +36,6 @@ trait Reacts
 
     public function hasReaction(ReactableInterface $reactable): bool
     {
-        // @phpstan-ignore-next-line
         return $reactable->reacted();
     }
 

@@ -6,15 +6,20 @@ namespace App\Console\Commands\Cleanup;
 
 use App\Models\User;
 use App\Notifications\SendEMailToDeletedUser;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Description('Removed all unverified users.')]
-#[\Illuminate\Console\Attributes\Signature('lcm:delete-old-unverified-users')]
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\note;
+
+#[Description('Removed all unverified users.')]
+#[Signature('lcm:delete-old-unverified-users')]
 final class DeleteOldUnverifiedUsers extends Command
 {
     public function handle(): void
     {
-        $this->info('Deleting old unverified users...');
+        info('Deleting old unverified users...');
 
         $query = User::query()
             ->whereNull('email_verified_at')
@@ -28,10 +33,10 @@ final class DeleteOldUnverifiedUsers extends Command
             }
         }
 
-        $count = $query->delete();
+        $count = $query->toBase()->delete();
 
-        $this->comment(sprintf('Deleted %d unverified users.', $count));
+        note(sprintf('Deleted %d unverified users.', $count));
 
-        $this->info('All done!');
+        info('All done!');
     }
 }

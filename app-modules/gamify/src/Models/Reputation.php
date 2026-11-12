@@ -6,6 +6,7 @@ namespace Laravelcm\Gamify\Models;
 
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,19 +20,18 @@ use Laravelcm\Gamify\Database\Factories\ReputationFactory;
  * @property-read CarbonInterface $updated_at
  * @property-read ?User $payee
  */
+#[Unguarded]
 final class Reputation extends Model
 {
     /** @use HasFactory<ReputationFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return BelongsTo<User, $this>
      */
     public function payee(): BelongsTo
     {
-        return $this->belongsTo(config('gamify.payee_model'), 'payee_id'); // @phpstan-ignore-line
+        return $this->belongsTo(User::class, 'payee_id');
     }
 
     public function subject(): MorphTo

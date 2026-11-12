@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.5
 ARG NODE_VERSION=24
 
 #---------------------------------
 # Base Image
 #---------------------------------
-FROM ghcr.io/yieldstudio/php:${PHP_VERSION}-frankenphp AS base
+FROM ghcr.io/yieldstudio/php:${PHP_VERSION}-frankenphp-bookworm AS base
 
 ENV HEALTHCHECK_PATH="/up"
 

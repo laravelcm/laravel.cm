@@ -26,19 +26,19 @@ abstract class AbstractGithubApiAction
      */
     protected function fetch(): ?array
     {
-        /** @var string|null $token */
+        $request = Http::acceptJson()
+            ->timeout(5)
+            ->retry(2, 200, throw: false);
+
         $token = config('services.github.token');
+
+        if (is_string($token) && filled($token)) {
+            $request->withToken($token);
+        }
 
         try {
             /** @var Response $response */
-            $response = Http::when(
-                filled($token),
-                fn ($http) => $http->withToken($token), // @phpstan-ignore-line
-            )
-                ->acceptJson()
-                ->timeout(5)
-                ->retry(2, 200, throw: false)
-                ->get($this->endpoint(), $this->queryParameters());
+            $response = $request->get($this->endpoint(), $this->queryParameters());
         } catch (ConnectionException) {
             Log::warning($this->errorLogPrefix().': connection error');
 

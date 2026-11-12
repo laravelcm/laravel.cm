@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace Laravelcm\Sentinel\Console;
 
 use App\Models\User;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Laravelcm\Sentinel\Enums\IssueStatus;
 use Laravelcm\Sentinel\Models\ContentIssue;
 use Laravelcm\Sentinel\Notifications\ContentIssuesDetectedNotification;
 
-#[\Illuminate\Console\Attributes\Description('Notify authors about detected content issues')]
-#[\Illuminate\Console\Attributes\Signature('sentinel:notify')]
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\note;
+
+#[Description('Notify authors about detected content issues')]
+#[Signature('sentinel:notify')]
 final class NotifyContentIssuesCommand extends Command
 {
     public function handle(): int
     {
-        /** @var int $deadlineDays */
-        $deadlineDays = config('sentinel.deadline_days', 30);
+        $deadlineDays = config()->integer('sentinel.deadline_days', 30);
 
         $issues = ContentIssue::query()
             ->where('status', IssueStatus::Detected)
@@ -25,23 +29,19 @@ final class NotifyContentIssuesCommand extends Command
             ->get();
 
         if ($issues->isEmpty()) {
-            $this->components->info('No pending issues to notify.');
+            info('No pending issues to notify.');
 
             return self::SUCCESS;
         }
 
-        /** @var \Illuminate\Support\Collection<int, \Illuminate\Support\Collection<int, ContentIssue>> $grouped */
-        $grouped = $issues->groupBy(
-            fn (ContentIssue $issue): int => (int) $issue->issueable->user_id, // @phpstan-ignore property.notFound
-        );
+        $grouped = $issues->groupBy('issueable.user_id');
 
         $notified = 0;
 
         foreach ($grouped as $userIssues) {
-            /** @var User|null $user */
-            $user = $userIssues->first()?->issueable->user; // @phpstan-ignore property.notFound
+            $user = $userIssues->first()?->issueable->getAttribute('user');
 
-            if (! $user) {
+            if (! $user instanceof User) {
                 continue;
             }
 
@@ -56,10 +56,10 @@ final class NotifyContentIssuesCommand extends Command
             });
 
             $notified++;
-            $this->line(sprintf('  Notified %s (%d issues)', $user->name, $userIssues->count()));
+            note(sprintf('Notified %s (%d issues)', $user->name, $userIssues->count()));
         }
 
-        $this->components->info($notified.' author(s) notified.');
+        info($notified.' author(s) notified.');
 
         return self::SUCCESS;
     }

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Contracts\ReplyInterface;
 use App\Models\Reply;
 use App\Models\Thread;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -36,6 +38,10 @@ final class YouWereMentioned extends Notification implements ShouldQueue
 
     public function toArray(): array
     {
+        $replyAble = $this->reply->replyAble;
+
+        throw_unless($replyAble instanceof ReplyInterface, ModelNotFoundException::class);
+
         return [
             'type' => 'new_mention',
             'author_name' => $this->reply->user->name,
@@ -43,8 +49,7 @@ final class YouWereMentioned extends Notification implements ShouldQueue
             'author_photo' => $this->reply->user->profile_photo_url,
             'replyable_id' => $this->reply->replyable_id,
             'replyable_type' => $this->reply->replyable_type,
-            // @phpstan-ignore-next-line
-            'replyable_subject' => $this->reply->replyAble->replyAbleSubject(),
+            'replyable_subject' => $replyAble->replyAbleSubject(),
         ];
     }
 }

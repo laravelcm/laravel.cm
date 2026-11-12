@@ -11,8 +11,6 @@ use Illuminate\Http\JsonResponse;
 abstract class FormRequest extends LaravelFormRequest
 {
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return string[]
      */
     abstract public function rules(): array;
@@ -21,8 +19,7 @@ abstract class FormRequest extends LaravelFormRequest
     {
         $transformed = [];
 
-        // @phpstan-ignore-next-line
-        foreach ($validator->errors() as $field => $message) {
+        foreach ($validator->errors()->messages() as $field => $message) {
             $transformed[] = [
                 'field' => $field,
                 'message' => $message[0],

@@ -41,7 +41,7 @@ Nous tenons à remercier ces **entreprises extraordinaires** pour leur parrainag
 
 Les dépendances suivantes sont nécessaires pour démarrer l'installation.
 
-- [php](https://www.php.net/docs.php) version 8.4 minimum
+- [php](https://www.php.net/docs.php) version 8.5 minimum
 - [Docker](https://docs.docker.com/get-docker/) et [Docker Compose](https://docs.docker.com/compose/install/)
 - [Composer](https://getcomposer.org/download/)
 - [Laravel server requirements](https://laravel.com/docs/deployment#server-requirements)

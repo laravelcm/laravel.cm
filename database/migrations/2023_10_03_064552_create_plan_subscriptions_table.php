@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create(config('laravel-subscriptions.tables.subscriptions'), function (Blueprint $table): void {
+        Schema::create(config()->string('laravel-subscriptions.tables.subscriptions'), static function (Blueprint $table): void {
             $table->id();
 
             $table->morphs('subscriber');
@@ -33,6 +33,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists(config('laravel-subscriptions.tables.subscriptions'));
+        Schema::dropIfExists(config()->string('laravel-subscriptions.tables.subscriptions'));
     }
 };

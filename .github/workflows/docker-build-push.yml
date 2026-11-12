@@ -80,7 +80,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            PHP_VERSION=8.4
+            PHP_VERSION=8.5
             NODE_VERSION=24
           secrets: |
             FLUX_USERNAME=${{ secrets.FLUX_USERNAME }}

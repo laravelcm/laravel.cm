@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\GetGithubReleasesAction;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\SitemapIndex;
 use Spatie\Sitemap\Tags\Url;
 
-#[\Illuminate\Console\Attributes\Description('Generate the sitemap')]
-#[\Illuminate\Console\Attributes\Signature('sitemap:generate')]
+#[Description('Generate the sitemap')]
+#[Signature('sitemap:generate')]
 final class GenerateSitemap extends Command
 {
     public function handle(GetGithubReleasesAction $getReleases): void

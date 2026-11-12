@@ -63,7 +63,7 @@ final class Index extends Component
             'user:id,name,username,avatar_type',
         ])
             ->withCount(['reactions', 'replies'])
-            ->forLocale($this->locale) // @phpstan-ignore-line
+            ->forLocale($this->locale)
             ->notPinned();
 
         /** @var Collection<int, Tag> $tags */
@@ -77,7 +77,7 @@ final class Index extends Component
         );
 
         if (filled($this->currentTag)) {
-            $query->forTag($this->currentTag); // @phpstan-ignore-line
+            $query->forTag($this->currentTag);
         }
 
         $query->{$this->sortBy}();

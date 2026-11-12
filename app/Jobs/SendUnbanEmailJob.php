@@ -7,10 +7,11 @@ namespace App\Jobs;
 use App\Models\User;
 use App\Notifications\UserUnBannedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 
 final class SendUnbanEmailJob implements ShouldQueue
 {
-    use \Illuminate\Foundation\Queue\Queueable;
+    use Queueable;
 
     public function __construct(public User $user) {}
 

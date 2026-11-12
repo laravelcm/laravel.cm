@@ -16,14 +16,15 @@
         "infer-conventions",
         "ai-sdk-development",
         "laravel-best-practices",
+        "testing-best-practices",
         "configuring-horizon",
         "octane-development",
         "scout-development",
         "socialite-development",
         "fluxui-development",
-        "pest-testing",
         "echo-development",
         "tailwindcss-development",
+        "filament-development",
         "modular"
     ]
 }

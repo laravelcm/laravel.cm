@@ -28,6 +28,19 @@ describe(Reply::class, function (): void {
             ->and(ReplyModel::query()->where('id', $reply->id)->exists())->toBeFalse();
     });
 
+    it('does not let a guest mark a reply as the solution', function (): void {
+        $thread = Thread::factory()->create();
+        $reply = ReplyModel::factory()->create();
+        $reply->to($thread);
+        $reply->save();
+
+        Livewire::test(Reply::class, ['reply' => $reply, 'thread' => $thread])
+            ->call('markAsSolution')
+            ->assertNoRedirect();
+
+        expect($thread->fresh()->solution_reply_id)->toBeNull();
+    });
+
     it('can delete reply even if points were never given', function (): void {
         $user = $this->login();
         $thread = Thread::factory()->create();

@@ -71,7 +71,6 @@ final class FetchRssFeed implements Tool
     {
         $items = [];
 
-        // RSS 2.0 format
         if (property_exists($feed->channel, 'item') && $feed->channel->item !== null) {
             foreach ($feed->channel->item as $item) {
                 if (count($items) >= self::MAX_ITEMS) {
@@ -87,7 +86,6 @@ final class FetchRssFeed implements Tool
             }
         }
 
-        // Atom format
         if (property_exists($feed, 'entry') && $feed->entry !== null) {
             foreach ($feed->entry as $entry) {
                 if (count($items) >= self::MAX_ITEMS) {

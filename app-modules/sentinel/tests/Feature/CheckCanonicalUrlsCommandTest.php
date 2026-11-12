@@ -69,7 +69,7 @@ describe('sentinel:check-canonicals', function (): void {
 
     it('handles unreachable urls gracefully', function (): void {
         Http::fake([
-            'https://unreachable.test/*' => Http::throw(fn () => throw new RuntimeException('Connection refused')),
+            'https://unreachable.test/*' => Http::throw(fn (): never => throw new RuntimeException('Connection refused')),
         ]);
 
         $article = Article::factory()->approved()->create([

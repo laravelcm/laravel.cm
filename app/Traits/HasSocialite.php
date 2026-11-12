@@ -7,10 +7,9 @@ namespace App\Traits;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Contracts\User;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
+use Laravel\Socialite\Two\FacebookProvider;
 
-/**
- * @phpstan-ignore trait.unused
- */
 trait HasSocialite
 {
     /**
@@ -29,20 +28,16 @@ trait HasSocialite
     protected function getAuthorizationFirst(string $provider): RedirectResponse|\Symfony\Component\HttpFoundation\RedirectResponse
     {
         $socialite = Socialite::driver($provider);
-        $scopes = config(sprintf('services.%s.scopes', $provider), false);
-        $with = config(sprintf('services.%s.with', $provider), false);
-        $fields = config(sprintf('services.%s.fields', $provider), false);
+        $scopes = config()->array(sprintf('services.%s.scopes', $provider), []);
+        $with = config()->array(sprintf('services.%s.with', $provider), []);
+        $fields = config()->array(sprintf('services.%s.fields', $provider), []);
 
-        if ($scopes) {
-            $socialite->scopes($scopes); // @phpstan-ignore-line
+        if ($socialite instanceof AbstractProvider) {
+            $socialite->scopes($scopes)->with($with);
         }
 
-        if ($with) {
-            $socialite->with($with); // @phpstan-ignore-line
-        }
-
-        if ($fields) {
-            $socialite->fields($fields); // @phpstan-ignore-line
+        if ($socialite instanceof FacebookProvider && filled($fields)) {
+            $socialite->fields($fields);
         }
 
         return $socialite->redirect();

@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Sleep;
 use JsonException;
 use Laravel\Ai\Enums\Lab;
-use Laravel\Ai\Streaming\Events\StreamEnd;
 use Laravel\Ai\Streaming\Events\TextDelta;
 use Laravel\Ai\Streaming\Events\ToolCall;
 use Laravel\Ai\Streaming\Events\ToolResult;
@@ -94,8 +93,6 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
                         $this->log(['type' => 'source_result', 'url' => $url, 'success' => $event->successful]);
                     } elseif ($event instanceof TextDelta) {
                         $responseText .= $event->delta;
-                    } elseif ($event instanceof StreamEnd) {
-                        // Stream ended for this batch
                     }
                 }
 

@@ -16,8 +16,6 @@ final class ActivityFactory extends Factory
 
     public function definition(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 }

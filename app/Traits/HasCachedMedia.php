@@ -14,7 +14,7 @@ trait HasCachedMedia
         return sprintf(
             '%s.%d.media.%s',
             mb_strtolower(class_basename($this)),
-            $this->getKey(),
+            $this->id,
             $collection
         );
     }

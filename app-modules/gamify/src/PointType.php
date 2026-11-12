@@ -15,7 +15,7 @@ use Laravelcm\Gamify\Models\Reputation;
 use Throwable;
 
 /**
- * @property Authenticatable|string|null $payer
+ * @property-read Authenticatable|string|null $payer
  */
 abstract class PointType
 {
@@ -27,17 +27,12 @@ abstract class PointType
 
     protected ?Model $subject = null;
 
-    /**
-     * Check qualification to give this point
-     */
     public function qualifier(): bool
     {
         return true;
     }
 
     /**
-     * Payee who will be receiving points
-     *
      * @throws PointSubjectNotSetException|Throwable
      */
     public function payee(): ?User
@@ -50,8 +45,6 @@ abstract class PointType
     }
 
     /**
-     * Subject model for point
-     *
      * @throws PointSubjectNotSetException|Throwable
      */
     public function getSubject(): Model
@@ -61,9 +54,6 @@ abstract class PointType
         return $this->subject;
     }
 
-    /**
-     * Get point name
-     */
     public function getName(): string
     {
         return filled($this->name)
@@ -72,8 +62,6 @@ abstract class PointType
     }
 
     /**
-     * Get points
-     *
      * @throws PointsNotDefinedException|Throwable
      */
     public function getPoints(): int
@@ -83,18 +71,12 @@ abstract class PointType
         return $this->points;
     }
 
-    /**
-     * Set a subject
-     */
     public function setSubject(Model $subject): void
     {
         $this->subject = $subject;
     }
 
     /**
-     * Check if reputation already exists for a point
-     *
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException|Throwable
      */
@@ -104,8 +86,6 @@ abstract class PointType
     }
 
     /**
-     * Get first reputation for point
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException|Throwable
      */
@@ -116,8 +96,6 @@ abstract class PointType
     }
 
     /**
-     * Store a reputation in the database
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException
      * @throws PointsNotDefinedException|Throwable
@@ -136,9 +114,6 @@ abstract class PointType
     }
 
     /**
-     * Get reputation query for this point
-     *
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException|Throwable
      */
@@ -153,8 +128,6 @@ abstract class PointType
     }
 
     /**
-     * Return reputations payee relation
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException|Throwable
      */

@@ -25,7 +25,7 @@ final class CacheInvalidationService
     private function invalidateRedisPattern(string $pattern): void
     {
         try {
-            $connection = config('cache.stores.redis.connection', 'cache');
+            $connection = config()->string('cache.stores.redis.connection', 'cache');
             $keys = Redis::connection($connection)->keys($pattern.'*');
 
             if (filled($keys)) {
@@ -38,7 +38,7 @@ final class CacheInvalidationService
 
     private function invalidateDatabasePattern(string $pattern): void
     {
-        DB::table(config('cache.stores.database.table', 'cache'))
+        DB::table(config()->string('cache.stores.database.table', 'cache'))
             ->where('key', 'like', $pattern.'%')
             ->delete();
     }

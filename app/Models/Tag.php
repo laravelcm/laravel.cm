@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Models\Traits\HasPublicId;
 use App\Models\Traits\HasSlug;
 use Database\Factories\TagFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
@@ -22,7 +24,8 @@ use Illuminate\Support\Collection;
  * @property-read array<string, mixed> $concerns
  * @property-read Collection<int, Article> $articles
  */
-#[\Illuminate\Database\Eloquent\Attributes\WithoutTimestamps]
+#[WithoutTimestamps]
+#[Unguarded]
 final class Tag extends Model
 {
     /** @use HasFactory<TagFactory> */
@@ -30,8 +33,6 @@ final class Tag extends Model
 
     use HasPublicId;
     use HasSlug;
-
-    protected $guarded = [];
 
     /**
      * @return MorphToMany<Article, $this, MorphPivot>

@@ -33,7 +33,7 @@ final readonly class MediaCacheService
 
     private function resolveMediaUrl(HasMedia $model, string $collection, ?string $conversion = null): ?string
     {
-        $media = $model->getFirstMedia($collection); // @phpstan-ignore-line
+        $media = $model->getFirstMedia($collection);
 
         if (! $media) {
             return null;

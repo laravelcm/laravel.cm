@@ -6,7 +6,6 @@ namespace App\Livewire\Pages\Forum;
 
 use App\Models\User;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -19,11 +18,10 @@ final class Leaderboard extends Component
         $startPosition = 1;
         $leaders = collect();
 
-        /** @var Collection $leaderboard */
         $leaderboard = User::query()->mostSolutionsInLastDays(365)
             ->take(30)
             ->get()
-            ->reject(fn ($leaderboard): bool => $leaderboard->solutions_count === 0); // @phpstan-ignore-line
+            ->reject(fn ($leaderboard): bool => $leaderboard->solutions_count === 0);
 
         if ($leaderboard->count() > 3) {
             $leaders = $leaderboard->slice(0, 3);
@@ -35,7 +33,7 @@ final class Leaderboard extends Component
                 key: 'members',
                 ttl: now()->addWeek(),
                 callback: fn () => $leaderboard->reject(
-                    fn (User $user): bool => in_array($user->id, $leaders->pluck('id')->toArray()) // @phpstan-ignore-line
+                    fn (User $user): bool => in_array($user->id, $leaders->pluck('id')->toArray())
                 )
             ),
             'leaders' => Cache::remember(

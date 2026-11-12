@@ -16,8 +16,6 @@ final class SubscribeFactory extends Factory
 
     public function definition(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 }

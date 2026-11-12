@@ -12,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create(config('laravel-subscriptions.tables.subscription_usage'), function (Blueprint $table): void {
+        Schema::create(config()->string('laravel-subscriptions.tables.subscription_usage'), static function (Blueprint $table): void {
             $table->id();
 
             $table->foreignIdFor(Subscription::class);
@@ -28,6 +28,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists(config('laravel-subscriptions.tables.subscription_usage'));
+        Schema::dropIfExists(config()->string('laravel-subscriptions.tables.subscription_usage'));
     }
 };

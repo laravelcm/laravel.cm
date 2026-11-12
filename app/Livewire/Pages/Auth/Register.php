@@ -46,8 +46,8 @@ final class Register extends Component
             ttl: now()->addWeek(),
             callback: fn (): Collection => User::query()
                 ->select('id', 'email_verified_at', 'username', 'avatar_type', 'name')
-                ->scopes('verifiedUsers')
-                ->inRandomOrder() // @phpstan-ignore-line
+                ->verifiedUsers()
+                ->inRandomOrder()
                 ->take(10)
                 ->get()
         );

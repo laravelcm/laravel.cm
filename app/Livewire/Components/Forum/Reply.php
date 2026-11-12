@@ -11,8 +11,8 @@ use App\Models\Reply as ReplyModel;
 use App\Models\Thread;
 use App\Models\User;
 use Flux\Flux;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -61,15 +61,17 @@ final class Reply extends Component
         $this->redirectRoute('forum.show', $this->thread, navigate: true);
     }
 
-    public function markAsSolution(): void
+    public function markAsSolution(#[CurrentUser] ?User $user): void
     {
         $this->authorize('manage', $this->thread);
 
-        if ($this->thread->isSolved()) {
-            undoPoint(new BestReply($this->thread->solutionReply)); // @phpstan-ignore-line
+        abort_unless($user instanceof User, 403);
+
+        if ($solution = $this->thread->solutionReply) {
+            undoPoint(new BestReply($solution));
         }
 
-        $this->thread->markSolution($this->reply, Auth::user()); // @phpstan-ignore-line
+        $this->thread->markSolution($this->reply, $user);
 
         givePoint(new BestReply($this->reply));
 

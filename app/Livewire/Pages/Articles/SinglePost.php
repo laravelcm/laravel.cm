@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Articles;
 
 use App\Models\Article;
-use App\Models\User;
 use ArchTech\SEO\SEOManager;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +18,6 @@ final class SinglePost extends Component
 
     public function mount(): void
     {
-        /** @var User $user */
         $user = Auth::user();
 
         /** @var Article $article */
@@ -31,7 +29,7 @@ final class SinglePost extends Component
         );
 
         abort_unless(
-            $article->isPublished() || ($user && $article->isAuthoredBy($user)) || ($user && $user->hasAnyRole(['admin', 'moderator'])), // @phpstan-ignore-line
+            $article->isPublished() || ($user && $article->isAuthoredBy($user)) || ($user && $user->hasAnyRole(['admin', 'moderator'])),
             404
         );
 

@@ -10,6 +10,7 @@ use App\Models\Traits\HasSlug;
 use App\Traits\HasSettings;
 use Database\Factories\EnterpriseFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,11 +22,13 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /**
  * @property-read int $id
  * @property-read string $public_id
+ * @property-read string $slug
  * @property-read bool $is_public
  * @property-read bool $is_certified
  * @property-read bool $is_featured
  * @property-read array<string, mixed>|null $settings
  */
+#[Unguarded]
 final class Enterprise extends Model implements HasMedia
 {
     /** @use HasFactory<EnterpriseFactory> */
@@ -35,8 +38,6 @@ final class Enterprise extends Model implements HasMedia
     use HasSettings;
     use HasSlug;
     use InteractsWithMedia;
-
-    protected $guarded = [];
 
     public function registerMediaCollections(): void
     {

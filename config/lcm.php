@@ -21,7 +21,7 @@ return [
             'url' => 'https://laravelshopper.dev?utm_source=laravel.cm&amp;utm_medium=sidebar-widget',
             'image' => 'shopper',
             'alt' => 'Laravel Shopper',
-            'description' => 'Créez votre boutique en ligne aujourd\'hui avec Laravel Shopper.',
+            'description' => "Créez votre boutique en ligne aujourd'hui avec Laravel Shopper.",
         ],
     ],
 

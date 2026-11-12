@@ -16,8 +16,6 @@ final class ThreadConvertedByCreator extends Notification
     public function __construct(protected Thread $thread) {}
 
     /**
-     * Get the notification's delivery channels.
-     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
@@ -25,9 +23,6 @@ final class ThreadConvertedByCreator extends Notification
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)

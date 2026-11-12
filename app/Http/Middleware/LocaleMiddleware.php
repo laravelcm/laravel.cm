@@ -16,17 +16,17 @@ final class LocaleMiddleware
         $browserLocale = explode('_', (string) $request->getPreferredLanguage())[0];
         $currentLocale = app()->getLocale();
         $activeLocale = session()->get('locale');
-        $supportedLocales = config('lcm.supported_locales');
+        $supportedLocales = config()->array('lcm.supported_locales');
 
         if (Auth::check()) {
             $userLocale = Auth::user()?->setting('locale', $currentLocale);
 
-            if ($userLocale && $userLocale !== $currentLocale) {
+            if (is_string($userLocale) && $userLocale !== '' && $userLocale !== $currentLocale) {
                 app()->setLocale($userLocale);
             }
-        } elseif (! $activeLocale && in_array($browserLocale, $supportedLocales)) {
+        } elseif (! $activeLocale && in_array($browserLocale, $supportedLocales, true)) {
             app()->setLocale($browserLocale);
-        } else {
+        } elseif (is_string($activeLocale)) {
             app()->setLocale($activeLocale);
         }
 

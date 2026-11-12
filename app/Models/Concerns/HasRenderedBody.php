@@ -8,9 +8,9 @@ use App\Jobs\RenderMarkdownJob;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property string|null $body
- * @property string|null $body_html
- * @property \Illuminate\Support\Carbon|null $body_rendered_at
+ * @property-read string|null $body
+ * @property-read string|null $body_html
+ * @property-read \Illuminate\Support\Carbon|null $body_rendered_at
  */
 trait HasRenderedBody
 {

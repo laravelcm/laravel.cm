@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
 
-    'deadline_days' => (int) env('SENTINEL_DEADLINE_DAYS', 30), // @phpstan-ignore larastan.noEnvCallsOutsideOfConfig
+    'deadline_days' => (int) env('SENTINEL_DEADLINE_DAYS', 30),
 
     'models' => [
         App\Models\Article::class,

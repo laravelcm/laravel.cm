@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Support\Str;
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Util\Xml;
 use Torchlight\Block;
@@ -18,7 +19,7 @@ abstract class BaseExtension
     public static array $torchlightBlocks = [];
 
     /**
-     * @var callable
+     * @var callable|null
      */
     protected $customBlockRenderer;
 
@@ -36,7 +37,6 @@ abstract class BaseExtension
         while ($event = $walker->next()) {
             $node = $event->getNode();
 
-            // Only look for code nodes, and only process them upon entering.
             if (! $this->isCodeNode($node)) {
                 continue;
             }
@@ -47,15 +47,9 @@ abstract class BaseExtension
 
             $block = $this->makeTorchlightBlock($node);
 
-            // Set by hash instead of ID, because we'll be remaking all the
-            // blocks in the `render` function so the ID will be different,
-            // but the hash will always remain the same.
             static::$torchlightBlocks[$block->hash()] = $block;
         }
 
-        // All we need to do is fire the request, which will store
-        // the results in the cache. In the render function we
-        // use that cached value.
         Torchlight::highlight(static::$torchlightBlocks);
     }
 
@@ -71,7 +65,6 @@ abstract class BaseExtension
         return function (Block $block): string {
             $inner = '';
 
-            // Clones come from multiple themes.
             $blocks = $block->clones();
             array_unshift($blocks, $block);
 
@@ -83,19 +76,11 @@ abstract class BaseExtension
         };
     }
 
-    /**
-     * Bind into a Commonmark V1 or V2 environment.
-     */
     protected function bind(EnvironmentBuilderInterface $environment, string $renderMethod): void
     {
-        // We start by walking the document immediately after it's parsed
-        // to gather all the code blocks and send off our requests.
         $environment->addEventListener(DocumentParsedEvent::class, [$this, 'onDocumentParsed']);
 
         foreach ($this->codeNodes() as $blockType) {
-            // After the document is parsed, it's rendered. We register our
-            // renderers with a higher priority than the default ones,
-            // and we'll fetch the blocks straight from the cache.
             $environment->{$renderMethod}($blockType, $this, 10);
         }
     }
@@ -130,51 +115,36 @@ abstract class BaseExtension
     {
         $content = $this->getLiteralContent($node);
 
-        // Check for our file loading convention.
         if (! Str::contains($content, '<<<')) {
             return $content;
         }
 
         $file = mb_trim(Str::after($content, '<<<'));
 
-        // It must be only one line, because otherwise it might be a heredoc.
         if (count(explode("\n", $file)) > 1) {
             return $content;
         }
 
-        // Blow off the end of comments that require closing tags, e.g. <!-- -->
         $file = head(explode(' ', $file));
 
         return Torchlight::processFileContents($file) ?: $content;
     }
 
     /**
-     * @return array|mixed|null
+     * @return string[]
      */
-    protected function getInfo(Node $node): mixed
+    protected function getInfo(Node $node): array
     {
-        if (! $this->isCodeNode($node)) {
+        if (! $this->isCodeNode($node) || ! $node instanceof FencedCode) {
             return [];
         }
 
-        if (! is_callable([$node, 'getInfoWords'])) {
-            return [];
-        }
-
-        $infoWords = $node->getInfoWords();
-
-        return blank($infoWords) ? [] : $infoWords;
+        return $node->getInfoWords();
     }
 
     protected function getLanguage(Node $node): ?string
     {
-        $info = $this->getInfo($node);
-
-        if (blank($info)) {
-            return null;
-        }
-
-        $language = $info[0];
+        $language = $this->getInfo($node)[0] ?? null;
 
         return $language ? Xml::escape($language) : null;
     }

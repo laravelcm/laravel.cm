@@ -22,11 +22,12 @@ use App\Traits\HasSubscribers;
 use App\Traits\Reactable;
 use App\Traits\RecordsActivity;
 use Carbon\CarbonInterface;
+use CyrildeWit\EloquentViewable\Concerns\InteractsWithViews;
 use CyrildeWit\EloquentViewable\Contracts\Viewable;
-use CyrildeWit\EloquentViewable\InteractsWithViews;
 use Database\Factories\ThreadFactory;
-use Exception;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -54,13 +55,14 @@ use Spatie\Feed\FeedItem;
  * @property-read string $slug
  * @property-read string $body
  * @property-read int $user_id
- * @property-read int $solution_reply_id
+ * @property-read ?int $solution_reply_id
  * @property-read bool $locked
  * @property-read ?string $locale
  * @property-read ?CarbonInterface $last_posted_at
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  * @property-read ?int $resolved_by
+ * @property-read ?string $latest_creation
  * @property-read User $user
  * @property-read ?User $resolvedBy
  * @property-read ?Reply $solutionReply
@@ -68,6 +70,8 @@ use Spatie\Feed\FeedItem;
  * @property-read Collection<int, Reply> $replies
  */
 #[UsePolicy(ThreadPolicy::class)]
+#[Unguarded]
+#[RouteKey('slug')]
 final class Thread extends Model implements Feedable, ReactableInterface, ReplyInterface, Scannable, SpamReportableContract, SubscribeInterface, Viewable
 {
     use HasAuthor;
@@ -91,26 +95,9 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
 
     public const int FEED_PAGE_SIZE = 20;
 
-    protected $guarded = [];
-
-    protected bool $removeViewsOnDelete = true;
-
     /**
-     * This will calculate the average resolution time in days of all threads marked as resolved.
+     * @return SupportCollection<int, self>
      */
-    public static function resolutionTime(): bool|int
-    {
-        try {
-            return self::query()
-                ->join('replies', 'threads.solution_reply_id', '=', 'replies.id')
-                ->select(DB::raw('avg(datediff(replies.created_at, threads.created_at)) as duration'))
-                ->first()
-                ->duration; // @phpstan-ignore-line
-        } catch (Exception $exception) {
-            return false;
-        }
-    }
-
     public static function getFeedItems(): SupportCollection
     {
         return self::with(['reactions'])->feedQuery()
@@ -135,11 +122,6 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
         ];
     }
 
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
-
     public function subject(): string
     {
         return $this->title;
@@ -153,6 +135,11 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
     public function getPathUrl(): string
     {
         return route('forum.show', $this->slug);
+    }
+
+    public function solutionReplyUrl(): string
+    {
+        return $this->getPathUrl().('#reply-'.$this->solution_reply_id);
     }
 
     public function excerpt(int $limit = 200): string
@@ -215,7 +202,7 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
 
     public function toFeedItem(): FeedItem
     {
-        $updatedAt = Date::parse($this->latest_creation); // @phpstan-ignore-line
+        $updatedAt = Date::parse($this->latest_creation);
 
         return FeedItem::create()
             ->id((string) $this->id)
@@ -286,7 +273,7 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
     {
         return $query->whereHas('channels', function ($query) use ($channel): void {
             if ($channel->hasItems()) {
-                $query->whereIn('channels.id', array_merge([$channel->id], $channel->items->modelKeys())); // @phpstan-ignore-line
+                $query->whereIn('channels.id', array_merge([$channel->id], $channel->items->modelKeys()));
             } else {
                 $query->where('channels.slug', $channel->slug);
             }

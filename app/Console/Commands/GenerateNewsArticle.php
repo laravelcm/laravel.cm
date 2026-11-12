@@ -7,22 +7,26 @@ namespace App\Console\Commands;
 use App\Actions\Article\SaveAiGeneratedArticlesAction;
 use App\Ai\Agents\NewsWriter;
 use App\Models\Article;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Date;
 use Laravel\Ai\Enums\Lab;
-use Laravel\Ai\Streaming\Events\StreamEnd;
+use Laravel\Ai\Responses\StreamableAgentResponse;
 use Laravel\Ai\Streaming\Events\TextDelta;
 use Laravel\Ai\Streaming\Events\ToolCall;
 use Laravel\Ai\Streaming\Events\ToolResult;
 use Throwable;
 
+use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\note;
 use function Laravel\Prompts\spin;
+use function Laravel\Prompts\table;
 use function Laravel\Prompts\warning;
 
-#[\Illuminate\Console\Attributes\Description('Crawl configured tech sources and generate weekly news articles for editorial review')]
-#[\Illuminate\Console\Attributes\Signature('ai:news-digest
+#[Description('Crawl configured tech sources and generate weekly news articles for editorial review')]
+#[Signature('ai:news-digest
         {--dry-run : Preview generated articles without saving to database}
         {--batch=4 : Number of sources to process per pass}
         {--timeout=300 : Timeout in seconds per batch}
@@ -45,9 +49,6 @@ final class GenerateNewsArticle extends Command
         info(sprintf('Veille hebdomadaire — %d sources en ', $totalSources).count($batches).' passes');
         note(sprintf('Provider: %s | Modèle: %s | Batch: %d | Timeout: %ds | Délai: %ds', $provider->value, $model, $batchSize, $timeout, $delay));
 
-        $this->newLine();
-
-        /** @var list<array{title: string, body: string, tags?: list<string>}> $allArticles */
         $allArticles = [];
 
         $totalBatches = count($batches);
@@ -56,89 +57,55 @@ final class GenerateNewsArticle extends Command
         foreach ($batches as $batchIndex => $batchSources) {
             $batchNumber = $batchIndex + 1;
 
-            // Pause between batches to avoid the rate limit
             if (! $isFirstBatch && $delay > 0) {
                 spin(
                     callback: fn (): int => sleep($delay),
                     message: sprintf('Pause de %ds avant la passe suivante (rate limit)...', $delay)
                 );
-
-                $this->newLine();
             }
 
-            $this->components->twoColumnDetail(
-                sprintf('Passe %d/%d', $batchNumber, $totalBatches),
-                '<fg=gray>'.count($batchSources).' sources</>'
-            );
-
-            foreach ($batchSources as $source) {
-                $this->line(sprintf('  <fg=gray>→ %s</>', $source));
-            }
-
-            $this->newLine();
+            note(implode(PHP_EOL, [
+                sprintf('Passe %d/%d : %d sources', $batchNumber, $totalBatches, count($batchSources)),
+                ...array_map(fn (string $source): string => sprintf('  <fg=gray>→ %s</>', $source), $batchSources),
+            ]));
 
             $prompt = NewsWriter::buildPrompt($batchSources, $today);
+            $startTime = microtime(true);
 
             try {
-                $startTime = microtime(true);
-                $responseText = '';
-
-                $stream = NewsWriter::make()->stream(
-                    $prompt,
-                    provider: $provider,
-                    model: $model,
-                    timeout: $timeout,
+                [$responseText, $fetchedSources] = spin(
+                    callback: fn (): array => $this->consumeStream(NewsWriter::make()->stream(
+                        $prompt,
+                        provider: $provider,
+                        model: $model,
+                        timeout: $timeout,
+                    )),
+                    message: sprintf('Passe %d/%d en cours...', $batchNumber, $totalBatches),
                 );
 
-                /** @var list<string> $pendingUrls */
-                $pendingUrls = [];
-
-                foreach ($stream as $event) {
-                    if ($event instanceof ToolCall) {
-                        $pendingUrls[] = $event->toolCall->arguments['url'] ?? 'unknown';
-                    } elseif ($event instanceof ToolResult) {
-                        $url = array_shift($pendingUrls) ?? 'unknown';
-                        $this->components->twoColumnDetail(
-                            '  '.$url,
-                            $event->successful
-                                ? '<fg=green;options=bold>DONE</>'
-                                : '<fg=red>FAILED</>'
-                        );
-                    } elseif ($event instanceof TextDelta) {
-                        $responseText .= $event->delta;
-                        $this->output->write('<fg=gray>.</>');
-                    } elseif ($event instanceof StreamEnd) {
-                        $this->newLine();
-                    }
-                }
-
                 $elapsed = (int) round(microtime(true) - $startTime);
-                $this->newLine();
+
+                if ($fetchedSources !== []) {
+                    table(headers: ['Source', 'Statut'], rows: $fetchedSources);
+                }
 
                 $batchArticles = NewsWriter::parseResponse($responseText);
 
                 if ($batchArticles !== []) {
-                    $this->components->twoColumnDetail(
-                        '  Résultat',
-                        sprintf('<fg=green>%d article(s) trouvé(s)</> <fg=gray>(%ds)</>', count($batchArticles), $elapsed)
-                    );
+                    $batchArticles
+                        |> count(...)
+                        |> (fn (int $count): string => sprintf('Résultat : %d article(s) trouvé(s) (%ds)', $count, $elapsed))
+                        |> info(...);
                     array_push($allArticles, ...$batchArticles);
                 } else {
-                    $this->components->twoColumnDetail(
-                        '  Résultat',
-                        sprintf('<fg=yellow>Rien de nouveau</> <fg=gray>(%ds)</>', $elapsed)
-                    );
+                    warning(sprintf('Résultat : Rien de nouveau (%ds)', $elapsed));
                 }
             } catch (Throwable $e) {
-                $elapsed = (int) round(microtime(true) - ($startTime ?? microtime(true)));
+                $elapsed = (int) round(microtime(true) - $startTime);
                 $message = mb_substr($e->getMessage(), 0, 120);
-                $this->components->twoColumnDetail(
-                    '  Erreur',
-                    sprintf('<fg=red>%s</> <fg=gray>(%ds)</>', $message, $elapsed)
-                );
+                error(sprintf('Erreur : %s (%ds)', $message, $elapsed));
             }
 
-            $this->newLine();
             $isFirstBatch = false;
         }
 
@@ -149,7 +116,6 @@ final class GenerateNewsArticle extends Command
         }
 
         info(count($allArticles).' article(s) généré(s) au total');
-        $this->newLine();
 
         if ($this->option('dry-run')) {
             return $this->previewArticles($allArticles);
@@ -168,18 +134,38 @@ final class GenerateNewsArticle extends Command
     }
 
     /**
+     * @return array{string, list<array{string, string}>}
+     */
+    private function consumeStream(StreamableAgentResponse $stream): array
+    {
+        $responseText = '';
+        $pendingUrls = [];
+        $fetchedSources = [];
+
+        foreach ($stream as $event) {
+            if ($event instanceof ToolCall) {
+                $url = $event->toolCall->arguments['url'] ?? null;
+                $pendingUrls[] = is_string($url) ? $url : 'unknown';
+            } elseif ($event instanceof ToolResult) {
+                $fetchedSources[] = [
+                    array_shift($pendingUrls) ?? 'unknown',
+                    $event->successful ? '<fg=green;options=bold>DONE</>' : '<fg=red>FAILED</>',
+                ];
+            } elseif ($event instanceof TextDelta) {
+                $responseText .= $event->delta;
+            }
+        }
+
+        return [$responseText, $fetchedSources];
+    }
+
+    /**
      * @param  list<array{title: string, body: string, tags?: list<string>}>  $articles
      */
     private function previewArticles(array $articles): int
     {
         foreach ($articles as $i => $article) {
-            $this->components->twoColumnDetail(
-                'Article #'.($i + 1),
-                $article['title'],
-            );
-            $this->newLine();
-            $this->line('  '.mb_substr($article['body'], 0, 500).'...');
-            $this->newLine();
+            note(sprintf('Article #%d : %s', $i + 1, $article['title']).PHP_EOL.PHP_EOL.'  '.mb_substr($article['body'], 0, 500).'...');
         }
 
         info('Dry run terminé — aucun article sauvegardé.');
@@ -197,14 +183,10 @@ final class GenerateNewsArticle extends Command
         $saved = resolve(SaveAiGeneratedArticlesAction::class)->execute(
             $articles,
             function (Article $post): void {
-                $this->components->twoColumnDetail(
-                    $post->title,
-                    '<fg=yellow>En attente de validation</>',
-                );
+                note(sprintf('%s : <fg=yellow>En attente de validation</>', $post->title));
             },
         );
 
-        $this->newLine();
         info(count($saved).' article(s) soumis pour validation éditoriale.');
 
         return self::SUCCESS;

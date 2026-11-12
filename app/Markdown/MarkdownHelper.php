@@ -10,14 +10,10 @@ final class MarkdownHelper
     {
         $matches = [];
 
-        // If we find at least one liquid tag
         if (preg_match_all('/{% .* %}/', $html, $matches)) {
-            // loop through each of the liquid tags
             foreach ($matches[0] as $match) {
-                // replace multiple spaces with single space
-                $matchArray = explode(' ', preg_replace('!\s+!', ' ', $match));
+                $matchArray = str($match)->replaceMatches('!\s+!', ' ')->explode(' ')->all();
 
-                // gaurantee we have the first value and run specific function for specific tag
                 if (filled($matchArray[1])) {
                     switch ($matchArray[1]) {
                         case 'youtube':
@@ -82,15 +78,15 @@ final class MarkdownHelper
     }
 
     /**
-     * @param  array<string, mixed>  $tagArray
+     * @param  string[]  $tagArray
      */
     public static function replaceCodeSandboxTag(string $html, array $tagArray, string $original_string): string
     {
         if (isset($tagArray[2]) && $tagArray[2] !== '%}') {
             $codesandbox = $tagArray[2];
-            $url = parse_url($codesandbox);
-            // @phpstan-ignore-next-line
-            if (filter_var($codesandbox, FILTER_VALIDATE_URL) && ($url['host'] === 'www.codesandbox.io' || $url['host'] === 'codesandbox.io')) {
+            $host = parse_url($codesandbox, PHP_URL_HOST);
+
+            if (filter_var($codesandbox, FILTER_VALIDATE_URL) && in_array($host, ['www.codesandbox.io', 'codesandbox.io'], true)) {
                 $codesandboxEmbed = '<iframe src="'.$codesandbox.'" style="width:100%; height:500px; border:0; border-radius: 4px; overflow:hidden;" title="rough-field-mykn0" allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking" sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"></iframe>';
                 $html = str_replace($original_string, $codesandboxEmbed, $html);
             }

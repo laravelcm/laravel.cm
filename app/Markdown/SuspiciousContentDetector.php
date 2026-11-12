@@ -56,8 +56,6 @@ final class SuspiciousContentDetector
     private const int MAX_URL_COUNT = 10;
 
     /**
-     * Analyse markdown content for suspicious patterns.
-     *
      * @return array<int, string> Array of rejection reasons (empty if content is clean)
      */
     public function analyse(string $markdown): array

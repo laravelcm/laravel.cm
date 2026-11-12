@@ -161,7 +161,6 @@ describe(Thread::class, function (): void {
         /** @var Thread $thread */
         $thread = Thread::factory()->make(['slug' => '한글 테스트']);
 
-        // When providing a slug with invalid url characters, a random 5 character string is returned.
         expect($thread->slug)->toMatch('/\w{5}/');
     });
 });

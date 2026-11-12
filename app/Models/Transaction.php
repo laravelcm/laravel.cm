@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read TransactionStatus $status
  * @property-read TransactionType $type
  * @property-read string $transaction_reference
- * @property-read array<string, mixed>|null $metadata
+ * @property-read array<string, string|array<string, mixed>|null>|null $metadata
  */
 final class Transaction extends Model
 {
@@ -38,11 +38,7 @@ final class Transaction extends Model
      */
     public function getMetadata(string $key, string $default = ''): string|array
     {
-        if ($this->metadata && array_key_exists($key, $this->metadata)) {
-            return $this->metadata[$key];
-        }
-
-        return $default;
+        return $this->metadata[$key] ?? $default;
     }
 
     /**

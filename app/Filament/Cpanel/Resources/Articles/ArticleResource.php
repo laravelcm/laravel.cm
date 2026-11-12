@@ -162,8 +162,8 @@ final class ArticleResource extends Resource
                                 ->maxLength(255)
                                 ->required(),
                         ])
-                        ->modalHeading(__('Décliner l\'article'))
-                        ->modalDescription(__('Veuillez fournir une raison détaillée pour le refus de cet article. L\'auteur recevra cette explication.'))
+                        ->modalHeading(__("Décliner l'article"))
+                        ->modalDescription(__("Veuillez fournir une raison détaillée pour le refus de cet article. L'auteur recevra cette explication."))
                         ->successNotificationTitle(__('Article décliné avec succès'))
                         ->requiresConfirmation()
                         ->modalIcon('heroicon-s-x-mark')
@@ -174,7 +174,7 @@ final class ArticleResource extends Resource
 
                             Notification::make()
                                 ->title(__('Article décliné'))
-                                ->body(__('L\'auteur a été notifié de la raison du refus.'))
+                                ->body(__("L'auteur a été notifié de la raison du refus."))
                                 ->success()
                                 ->send();
                         }),
@@ -208,7 +208,7 @@ final class ArticleResource extends Resource
                         ->icon('heroicon-s-x-circle')
                         ->color('gray')
                         ->modalHeading(__('Retirer le sponsoring'))
-                        ->modalDescription(__('L\'article ne sera plus mis en avant mais conservera son badge sponsorisé.'))
+                        ->modalDescription(__("L'article ne sera plus mis en avant mais conservera son badge sponsorisé."))
                         ->requiresConfirmation()
                         ->modalIcon('heroicon-s-x-circle')
                         ->action(function (Article $record): void {

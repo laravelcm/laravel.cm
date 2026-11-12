@@ -12,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create(config('laravel-subscriptions.tables.plans'), function (Blueprint $table): void {
+        Schema::create(config()->string('laravel-subscriptions.tables.plans'), static function (Blueprint $table): void {
             $table->id();
             $table->uuid('public_id')->nullable()->index();
 
@@ -43,6 +43,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists(config('laravel-subscriptions.tables.plans'));
+        Schema::dropIfExists(config()->string('laravel-subscriptions.tables.plans'));
     }
 };

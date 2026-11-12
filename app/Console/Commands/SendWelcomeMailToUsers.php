@@ -6,11 +6,13 @@ namespace App\Console\Commands;
 
 use App\Mail\Welcome;
 use App\Models\User;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-#[\Illuminate\Console\Attributes\Description('Send mails to new registered users.')]
-#[\Illuminate\Console\Attributes\Signature('lcm:send-welcome-mails')]
+#[Description('Send mails to new registered users.')]
+#[Signature('lcm:send-welcome-mails')]
 final class SendWelcomeMailToUsers extends Command
 {
     public function handle(): void

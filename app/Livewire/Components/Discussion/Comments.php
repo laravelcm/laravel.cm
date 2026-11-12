@@ -36,7 +36,7 @@ final class Comments extends Component
         app()->call(CreateDiscussionReplyAction::class, [
             'body' => $this->body,
             'user' => Auth::user(),
-            'model' => $this->discussion,
+            'discussion' => $this->discussion,
         ]);
 
         Flux::toast(

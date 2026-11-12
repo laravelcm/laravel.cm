@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Laravelcm\Sentinel\Console;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
@@ -13,8 +15,11 @@ use Laravelcm\Sentinel\Enums\IssueType;
 use Laravelcm\Sentinel\Models\ContentIssue;
 use Throwable;
 
-#[\Illuminate\Console\Attributes\Description('Check that canonical URLs on articles are still accessible')]
-#[\Illuminate\Console\Attributes\Signature('sentinel:check-canonicals')]
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\note;
+
+#[Description('Check that canonical URLs on articles are still accessible')]
+#[Signature('sentinel:check-canonicals')]
 final class CheckCanonicalUrlsCommand extends Command
 {
     public function handle(): int
@@ -56,28 +61,26 @@ final class CheckCanonicalUrlsCommand extends Command
                     }
 
                     if ($response->status() >= 400) {
-                        $this->recordIssue($model, $canonicalUrl, $response->status());
+                        $issue = $this->recordIssue($model, $canonicalUrl, $response->status());
                         $broken++;
-                        $id = (int) $model->getKey(); // @phpstan-ignore cast.int
-                        $this->line(sprintf('  [%s #%d] %s → %d', $name, $id, $canonicalUrl, $response->status()));
+                        note(sprintf('[%s #%d] %s → %d', $name, $issue->issueable_id, $canonicalUrl, $response->status()));
                     }
                 } catch (Throwable) {
-                    $this->recordIssue($model, $canonicalUrl, 0);
+                    $issue = $this->recordIssue($model, $canonicalUrl, 0);
                     $broken++;
-                    $id = (int) $model->getKey(); // @phpstan-ignore cast.int
-                    $this->line(sprintf('  [%s #%d] %s → unreachable', $name, $id, $canonicalUrl));
+                    note(sprintf('[%s #%d] %s → unreachable', $name, $issue->issueable_id, $canonicalUrl));
                 }
             });
         }
 
-        $this->components->info($broken.' broken canonical URL(s) found.');
+        info($broken.' broken canonical URL(s) found.');
 
         return self::SUCCESS;
     }
 
-    private function recordIssue(Model&Scannable $model, string $canonicalUrl, int $statusCode): void
+    private function recordIssue(Model&Scannable $model, string $canonicalUrl, int $statusCode): ContentIssue
     {
-        ContentIssue::query()->firstOrCreate(
+        return ContentIssue::query()->firstOrCreate(
             [
                 'issueable_id' => $model->getKey(),
                 'issueable_type' => $model->getMorphClass(),

@@ -55,9 +55,6 @@ final class NewsWriter implements Agent, HasTools
         PROMPT;
     }
 
-    /**
-     * Get the instructions that the agent should follow.
-     */
     public function instructions(): string
     {
         return <<<'PROMPT'

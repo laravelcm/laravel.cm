@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Benchmark;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Description('Benchmark performance comparison between blank() and empty() functions')]
-#[\Illuminate\Console\Attributes\Signature('benchmark:blank-vs-empty')]
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\intro;
+use function Laravel\Prompts\note;
+
+#[Description('Benchmark performance comparison between blank() and empty() functions')]
+#[Signature('benchmark:blank-vs-empty')]
 final class BenchmarkCommand extends Command
 {
     public function handle(): int
@@ -20,9 +26,7 @@ final class BenchmarkCommand extends Command
 
     private function displayHeader(): void
     {
-        $this->newLine();
-        $this->line('<fg=white;bg=blue> Performance Benchmark: blank() vs empty() </fg=white;bg=blue>');
-        $this->newLine();
+        intro('Performance Benchmark: blank() vs empty()');
     }
 
     private function runBenchmarkTests(): void
@@ -30,13 +34,12 @@ final class BenchmarkCommand extends Command
         $testCases = $this->getTestCases();
 
         foreach ($testCases as $description => $value) {
-            $this->line(sprintf('<fg=cyan>Testing: %s</fg=cyan>', $description));
+            info(sprintf('Testing: %s', $description));
 
             $blankMetrics = $this->measurePerformance(fn (): bool => blank($value));
             $emptyMetrics = $this->measurePerformance(fn (): bool => blank($value));
 
             $this->displayResults($blankMetrics, $emptyMetrics);
-            $this->newLine();
         }
     }
 
@@ -75,25 +78,18 @@ final class BenchmarkCommand extends Command
         $blankMemory = $this->formatMemory($blankMetrics['memory']);
         $emptyMemory = $this->formatMemory($emptyMetrics['memory']);
 
-        $this->line(sprintf(
-            'blank() <bg=blue;fg=black> TIME: %s </> <bg=yellow;fg=black> MEMORY: %s </>',
-            $blankTime,
-            $blankMemory
-        ));
-
-        $this->line(sprintf(
-            'empty() <bg=blue;fg=black> TIME: %s </> <bg=yellow;fg=black> MEMORY: %s </>',
-            $emptyTime,
-            $emptyMemory
-        ));
-
         $isFasterBlank = $blankMetrics['time'] < $emptyMetrics['time'];
         $ratio = $isFasterBlank
             ? round($emptyMetrics['time'] / $blankMetrics['time'], 2)
             : round($blankMetrics['time'] / $emptyMetrics['time'], 2);
 
         $winner = $isFasterBlank ? 'blank()' : 'empty()';
-        $this->line(sprintf('  <fg=bright-green>%s is %sx faster</fg=bright-green>', $winner, $ratio));
+
+        note(implode(PHP_EOL, [
+            sprintf('blank() <bg=blue;fg=black> TIME: %s </> <bg=yellow;fg=black> MEMORY: %s </>', $blankTime, $blankMemory),
+            sprintf('empty() <bg=blue;fg=black> TIME: %s </> <bg=yellow;fg=black> MEMORY: %s </>', $emptyTime, $emptyMemory),
+            sprintf('  <fg=bright-green>%s is %sx faster</fg=bright-green>', $winner, $ratio),
+        ]));
     }
 
     private function formatTime(float $timeInSeconds): string

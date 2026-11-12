@@ -18,6 +18,7 @@ use App\Traits\RecordsActivity;
 use Carbon\CarbonInterface;
 use Database\Factories\ReplyFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -42,8 +43,10 @@ use Laravelcm\Sentinel\Traits\HasContentIssues;
  * @property-read CarbonInterface $updated_at
  * @property-read Collection<int, SpamReport> $spamReports
  * @property-read ?Thread $solutionTo
+ * @property-read Thread|Discussion|Reply|null $replyAble
  */
 #[UsePolicy(ReplyPolicy::class)]
+#[Unguarded]
 final class Reply extends Model implements ReactableInterface, ReplyInterface, Scannable, SpamReportableContract
 {
     use HasAuthor;
@@ -58,8 +61,6 @@ final class Reply extends Model implements ReactableInterface, ReplyInterface, S
     use HasSpamReports;
     use Reactable;
     use RecordsActivity;
-
-    protected $guarded = [];
 
     public function subject(): int
     {
@@ -93,9 +94,9 @@ final class Reply extends Model implements ReactableInterface, ReplyInterface, S
         return $matches[1];
     }
 
-    public function to(ReplyInterface|Model $replyable): void
+    public function to(ReplyInterface&Model $replyable): void
     {
-        $this->replyAble()->associate($replyable); // @phpstan-ignore-line
+        $this->replyAble()->associate($replyable);
     }
 
     public function delete(): bool
@@ -123,10 +124,7 @@ final class Reply extends Model implements ReactableInterface, ReplyInterface, S
     }
 
     /**
-     * It's important to name the relationship the same as the method because otherwise
-     * eager loading of the polymorphic relationship will fail on queued jobs.
-     *
-     * @see https://github.com/laravelio/laravel.io/issues/350
+     * @return MorphTo<Model, $this>
      */
     public function replyAble(): MorphTo
     {

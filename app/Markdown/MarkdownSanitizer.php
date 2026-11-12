@@ -35,10 +35,6 @@ final class MarkdownSanitizer
         return $this->purifier()->purify($html);
     }
 
-    /**
-     * Sanitize HTML while routing Torchlight code blocks around HTMLPurifier
-     * to preserve their inline styles and syntax-highlighting markup.
-     */
     public function purifyPreservingCodeBlocks(string $html): string
     {
         $blocks = [];

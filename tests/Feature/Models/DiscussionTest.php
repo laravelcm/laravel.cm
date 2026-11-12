@@ -67,7 +67,6 @@ describe(Discussion::class, function (): void {
         /** @var Discussion $discussion */
         $discussion = Discussion::factory()->make(['slug' => '한글 테스트']);
 
-        // When providing a slug with invalid url characters, a random 5 character string is returned.
         expect($discussion->slug)->toMatch('/\w{5}/');
     });
 });

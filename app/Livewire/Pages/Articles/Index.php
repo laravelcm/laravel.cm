@@ -58,7 +58,7 @@ final class Index extends Component
                 ->withCount(['views', 'reactions'])
                 ->published()
                 ->orderByDesc('published_at')
-                ->forLocale($this->locale) // @phpstan-ignore-line
+                ->forLocale($this->locale)
                 ->simplePaginate(20),
             'tags' => Cache::tags('tags')->remember(
                 key: 'tags',

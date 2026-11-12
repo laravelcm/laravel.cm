@@ -16,11 +16,15 @@ final class ArticleTableSeeder extends Seeder
 
     public function run(): void
     {
-        $usersIds = User::all()->modelKeys();
+        $usersIds = User::query()->pluck('id')->all();
         $tagsIds = Tag::query()
             ->whereJsonContains('concerns', ['post'])
-            ->get()
-            ->modelKeys();
+            ->pluck('id')
+            ->all();
+
+        if ($usersIds === [] || $tagsIds === []) {
+            return;
+        }
 
         /** @var Article $article1 */
         $article1 = Article::query()->create([
