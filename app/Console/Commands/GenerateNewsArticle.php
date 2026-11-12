@@ -13,9 +13,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Date;
 use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Responses\StreamableAgentResponse;
-use Laravel\Ai\Streaming\Events\TextDelta;
-use Laravel\Ai\Streaming\Events\ToolCall;
-use Laravel\Ai\Streaming\Events\ToolResult;
 use Throwable;
 
 use function Laravel\Prompts\error;
@@ -138,23 +135,11 @@ final class GenerateNewsArticle extends Command
      */
     private function consumeStream(StreamableAgentResponse $stream): array
     {
-        $responseText = '';
-        $pendingUrls = [];
         $fetchedSources = [];
 
-        foreach ($stream as $event) {
-            if ($event instanceof ToolCall) {
-                $url = $event->toolCall->arguments['url'] ?? null;
-                $pendingUrls[] = is_string($url) ? $url : 'unknown';
-            } elseif ($event instanceof ToolResult) {
-                $fetchedSources[] = [
-                    array_shift($pendingUrls) ?? 'unknown',
-                    $event->successful ? '<fg=green;options=bold>DONE</>' : '<fg=red>FAILED</>',
-                ];
-            } elseif ($event instanceof TextDelta) {
-                $responseText .= $event->delta;
-            }
-        }
+        $responseText = NewsWriter::readStream($stream, function (string $url, bool $successful) use (&$fetchedSources): void {
+            $fetchedSources[] = [$url, $successful ? '<fg=green;options=bold>DONE</>' : '<fg=red>FAILED</>'];
+        });
 
         return [$responseText, $fetchedSources];
     }

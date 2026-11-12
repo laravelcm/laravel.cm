@@ -21,9 +21,6 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Sleep;
 use JsonException;
 use Laravel\Ai\Enums\Lab;
-use Laravel\Ai\Streaming\Events\TextDelta;
-use Laravel\Ai\Streaming\Events\ToolCall;
-use Laravel\Ai\Streaming\Events\ToolResult;
 use Throwable;
 
 #[Timeout(600)]
@@ -73,28 +70,15 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
 
             try {
                 $batchStartTime = microtime(true);
-                $responseText = '';
-
-                $stream = NewsWriter::make()->stream(
-                    $prompt,
-                    provider: $lab,
-                    model: $this->model,
-                    timeout: 300,
+                $responseText = NewsWriter::readStream(
+                    NewsWriter::make()->stream(
+                        $prompt,
+                        provider: $lab,
+                        model: $this->model,
+                        timeout: 300,
+                    ),
+                    fn (string $url, bool $successful) => $this->log(['type' => 'source_result', 'url' => $url, 'success' => $successful]),
                 );
-
-                /** @var list<string> $pendingUrls */
-                $pendingUrls = [];
-
-                foreach ($stream as $event) {
-                    if ($event instanceof ToolCall) {
-                        $pendingUrls[] = $event->toolCall->arguments['url'] ?? 'unknown';
-                    } elseif ($event instanceof ToolResult) {
-                        $url = array_shift($pendingUrls) ?? 'unknown';
-                        $this->log(['type' => 'source_result', 'url' => $url, 'success' => $event->successful]);
-                    } elseif ($event instanceof TextDelta) {
-                        $responseText .= $event->delta;
-                    }
-                }
 
                 $elapsed = (int) round(microtime(true) - $batchStartTime);
                 $articles = NewsWriter::parseResponse($responseText);
