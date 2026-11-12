@@ -76,7 +76,7 @@
                         <button
                             type="button"
                             class="relative inline-flex items-center p-1"
-                            onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.notifications' })"
+                            x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.notifications' })"
                         >
                             <span class="sr-only">{{ __('global.view_notifications') }}</span>
                             <x-untitledui-bell class="size-5" aria-hidden="true" />

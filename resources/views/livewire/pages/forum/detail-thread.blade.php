@@ -6,7 +6,7 @@
             <div class="space-y-3 px-4">
                 <flux:button
                     variant="primary"
-                    onclick="Livewire.dispatchTo('components.forum.reply-form', 'replyForm')"
+                    x-data x-on:click="Livewire.dispatchTo('components.forum.reply-form', 'replyForm')"
                     class="w-full border-0"
                 >
                     {{ __('pages/forum.reply_thread') }}
@@ -107,7 +107,7 @@
                         <flux:callout.heading>{{ __('pages/forum.lock_thread') }}</flux:callout.heading>
                         <flux:callout.text>{{ __('pages/forum.old_thread') }}</flux:callout.text>
                         <x-slot name="actions">
-                            <flux:button onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })">
+                            <flux:button x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })">
                                 {{ __('pages/forum.new_thread') }}
                             </flux:button>
                         </x-slot>

@@ -11,7 +11,7 @@
             <button
                 type="button"
                 class="group relative inline-flex items-start p-4 rounded-xl hover:bg-gray-50 gap-4 text-left dark:hover:bg-gray-800 transition-all duration-200 ease-in-out"
-                onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })"
+                x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })"
             >
                 <span class="inline-flex items-center justify-center size-10 shrink-0 rounded-full bg-primary-600 text-white">
                     <x-untitledui-help-circle class="size-5" aria-hidden="true" />
@@ -31,7 +31,7 @@
             <button
                 type="button"
                 class="group relative inline-flex items-start p-4 rounded-xl hover:bg-gray-50 gap-4 text-left dark:hover:bg-gray-800 transition-all duration-200 ease-in-out"
-                onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.article-form' })"
+                x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.article-form' })"
             >
                 <span class="inline-flex items-center justify-center size-10 shrink-0 rounded-full bg-primary-600 text-white">
                     <x-untitledui-file-06 class="size-5" aria-hidden="true" />
@@ -51,7 +51,7 @@
             <button
                 type="button"
                 class="group relative inline-flex items-start p-4 rounded-xl hover:bg-gray-50 gap-4 text-left dark:hover:bg-gray-800 transition-all duration-200 ease-in-out"
-                onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
+                x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
             >
                 <span class="inline-flex items-center justify-center size-10 shrink-0 rounded-full bg-primary-600 text-white">
                     <x-untitledui-message-text-square class="size-5" aria-hidden="true" />

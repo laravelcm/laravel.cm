@@ -34,14 +34,14 @@
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Fira+Code:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 
-    @fluxAppearance
-    <script>window.__reverbConfig = @js(config('broadcasting.connections.reverb.frontend'));</script>
+    @fluxAppearance(['nonce' => Vite::cspNonce()])
+    <script nonce="{{ Vite::cspNonce() }}">window.__reverbConfig = @js(config('broadcasting.connections.reverb.frontend'));</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @production
         <!-- Google tag (gtag.js) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-VNZ1H578TL"></script>
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
@@ -50,10 +50,10 @@
         </script>
 
         <script defer data-domain="laravel.cm" src="https://analytics.universy.app/js/script.outbound-links.tagged-events.js"></script>
-        <script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+        <script nonce="{{ Vite::cspNonce() }}">window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
     @endproduction
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         document.addEventListener('DOMContentLoaded', () => {
             @auth
                 Flux.appearance = @js(get_current_theme());
@@ -81,7 +81,7 @@
     @fluxScripts
     @stack('scripts')
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         document.addEventListener('livewire:init', () => {
             Livewire.on('theme-changed', (event) => {
                 const value = Array.isArray(event) ? event[0] : event;

@@ -52,7 +52,7 @@
 
                     @can('create', App\Models\Discussion::class)
                         <flux:button
-                            onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
+                            x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
                             class="border-0"
                             variant="primary"
                         >

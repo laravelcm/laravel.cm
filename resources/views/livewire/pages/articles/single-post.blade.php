@@ -22,7 +22,7 @@
                                     {{ __('pages/article.unpublished') }}
                                 </flux:callout.text>
                                 <x-slot name="actions">
-                                    <flux:button size="xs" variant="primary" color="amber" onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.article-form', arguments: { articleId: {{ $article->id }} }})">
+                                    <flux:button size="xs" variant="primary" color="amber" x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.article-form', arguments: { articleId: {{ $article->id }} }})">
                                         {{ __('actions.edit') }}
                                     </flux:button>
                                 </x-slot>
