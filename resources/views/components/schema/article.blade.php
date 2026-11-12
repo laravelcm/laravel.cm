@@ -33,7 +33,7 @@
         "name": "Laravel Cameroun",
         "logo": {
           "@type": "ImageObject",
-          "url": {!! Js::encode(asset('/images/logo.svg')) !!}
+          "url": {!! Js::encode(asset('/images/favicons/android-chrome-384x384.png')) !!}
         }
       },
       "mainEntityOfPage": {
@@ -41,7 +41,7 @@
         "@id": {!! Js::encode($article->canonicalUrl()) !!}
       },
       "wordCount": {{ str_word_count(strip_tags($article->body)) }},
-      "articleBody": {!! Js::encode(strip_tags($article->body)) !!},
+      "articleBody": {!! Js::encode(Str::limit(strip_tags($article->body), 5000)) !!},
       "keywords": {!! Js::encode($article->tags->pluck('name')->implode(', ')) !!}
     },
     {

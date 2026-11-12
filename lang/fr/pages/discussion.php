@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
 
     'title' => 'Tous les sujets de discussion',
+    'meta_description' => 'Échangez avec la communauté sur le développement, les outils et le métier de développeur au Cameroun.',
+    'sort_by' => 'Trier les discussions',
     'contributors' => [
         'top' => 'Top contributeurs',
         'description' => 'Les personnes qui ont lancé le plus de discussions sur le site.',

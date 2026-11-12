@@ -5,12 +5,14 @@ declare(strict_types=1);
 return [
 
     'title' => 'Blog',
+    'meta_description' => 'Articles, tutorials and field notes on Laravel and PHP, written by the developers of the community.',
     'blog' => 'The Laravel Cameroon Blog',
     'blog_summary' => 'All the latest articles, tips and tutorials published just for you.',
     'about_author' => 'About author',
     'next_article' => 'Next article',
     'prev_article' => 'Previous article',
     'share_article' => 'Share',
+    'share_on' => 'Share on :network',
     'advice' => [
         'title' => 'Important advices for articles',
         'content' => 'Submit your article to the Laravel.cm portal. We\'re looking for high quality articles revolving around Laravel, PHP, JavaScript, CSS, and related topics. Articles can\'t be promotional in nature and should be educational and informative. We reserve the right to decline articles that don\'t meet our quality standards.',

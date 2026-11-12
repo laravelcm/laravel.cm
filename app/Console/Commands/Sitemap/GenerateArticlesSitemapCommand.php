@@ -22,7 +22,7 @@ final class GenerateArticlesSitemapCommand extends Command
         $appHost = is_string($appUrl) ? parse_url($appUrl, PHP_URL_HOST) : null;
 
         Article::query()
-            ->whereNotNull('approved_at')
+            ->published()
             ->each(function (Article $article) use ($sitemap, $appHost): void {
                 if ($article->canonical_url && parse_url($article->canonical_url, PHP_URL_HOST) !== $appHost) {
                     return;

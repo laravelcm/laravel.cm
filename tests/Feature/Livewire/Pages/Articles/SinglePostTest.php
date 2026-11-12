@@ -7,7 +7,9 @@ use App\Livewire\Pages\Articles\SinglePost;
 use App\Models\Article;
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
+use CyrildeWit\EloquentViewable\Recording\Jobs\RecordViewJob;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 /**
@@ -97,40 +99,31 @@ describe(SinglePost::class, function (): void {
             ->assertSee($unpublishedArticle->title);
     });
 
-    it('caches article data on first load', function (): void {
-        Cache::flush();
+    it('loads the author, tags and media of the article', function (): void {
+        $article = Livewire::test(SinglePost::class, ['article' => $this->article])->get('article');
 
-        $cacheKey = 'article.'.$this->article->id.'.'.$this->article->created_at->timestamp;
-
-        expect(Cache::has($cacheKey))->toBeFalse();
-
-        Livewire::test(SinglePost::class, ['article' => $this->article])
-            ->assertStatus(200);
-
-        expect(Cache::has($cacheKey))->toBeTrue();
-
-        $cachedArticle = Cache::get($cacheKey);
-
-        expect($cachedArticle->id)->toBe($this->article->id)
-            ->and($cachedArticle->relationLoaded('user'))->toBeTrue()
-            ->and($cachedArticle->relationLoaded('tags'))->toBeTrue()
-            ->and($cachedArticle->relationLoaded('media'))->toBeTrue();
+        expect($article->relationLoaded('user'))->toBeTrue()
+            ->and($article->relationLoaded('tags'))->toBeTrue()
+            ->and($article->relationLoaded('media'))->toBeTrue();
     });
 
-    it('uses cached article data on subsequent loads', function (): void {
-        Cache::flush();
+    it('shows an article changed outside of the model events right away', function (): void {
+        Livewire::test(SinglePost::class, ['article' => $this->article])
+            ->assertSee('Test Article Title');
 
-        $cacheKey = 'article.'.$this->article->id.'.'.$this->article->created_at->timestamp;
+        DB::table('articles')->where('id', $this->article->id)->update(['title' => 'Updated Title']);
 
-        expect(Cache::has($cacheKey))->toBeFalse();
+        Livewire::test(SinglePost::class, ['article' => $this->article->fresh()])
+            ->assertSee('Updated Title');
+    });
 
-        Livewire::test(SinglePost::class, ['article' => $this->article]);
+    it('hands the view over to the queue instead of writing it during the request', function (): void {
+        Queue::fake();
 
-        expect(Cache::has($cacheKey))->toBeTrue();
+        Livewire::test(SinglePost::class, ['article' => $this->article])->assertOk();
 
-        $cachedArticle = Cache::get($cacheKey);
-        expect($cachedArticle)->not->toBeNull()
-            ->and($cachedArticle->title)->toBe('Test Article Title');
+        Queue::assertPushed(RecordViewJob::class);
+        expect($this->article->views()->count())->toBe(0);
     });
 
     it('records view for published articles', function (): void {
@@ -166,25 +159,5 @@ describe(SinglePost::class, function (): void {
         Livewire::test(SinglePost::class, ['article' => $this->article])
             ->assertStatus(200)
             ->assertSee($this->tag->name);
-    });
-
-    it('invalidates cache when article is updated', function (): void {
-        Livewire::test(SinglePost::class, ['article' => $this->article]);
-
-        $cacheKey = 'article.'.$this->article->id.'.'.$this->article->created_at->timestamp;
-
-        expect(Cache::has($cacheKey))->toBeTrue();
-
-        Cache::forget($cacheKey);
-
-        $this->article->update(['title' => 'Updated Title']);
-
-        expect(Cache::has($cacheKey))->toBeFalse();
-
-        Livewire::test(SinglePost::class, ['article' => $this->article->fresh()])
-            ->assertStatus(200)
-            ->assertSee('Updated Title');
-
-        expect(Cache::has($cacheKey))->toBeTrue();
     });
 })->group('articles');

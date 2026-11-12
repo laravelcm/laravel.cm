@@ -5,49 +5,60 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Data\RepositoryData;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
-final class GetGithubRepositoriesAction
+final class GetGithubRepositoriesAction extends AbstractGithubApiAction
 {
+    private const string CACHE_KEY = 'github-repositories.v2';
+
+    private const array SHOWCASED_REPOSITORIES = [
+        'laravel-subscriptions',
+        'livewire-slide-overs',
+        'abstract-ip-geolocation',
+        'angular-admin-panel',
+        'filament-starter-kit',
+    ];
+
     /**
      * @return Collection<int, RepositoryData>
-     *
-     * @throws \Illuminate\Http\Client\ConnectionException
      */
     public function __invoke(): Collection
     {
-        if (Cache::has('github-repositories')) {
-            /** @var Collection<int, RepositoryData> */
-            return Cache::get('github-repositories');
-        }
-
-        /** @var string $token */
-        $token = config('services.github.token');
-        /** @var Response $response */
-        $response = Http::withToken($token)
-            ->get('https://api.github.com/orgs/laravelcm/repos');
-
-        $only = [
-            'laravel-subscriptions',
-            'livewire-slide-overs',
-            'abstract-ip-geolocation',
-            'angular-admin-panel',
-            'filament-starter-kit',
-        ];
-
-        /** @var array<int, array<string, mixed>> $responseData */
-        $responseData = $response->json();
-
-        /** @var Collection<int, RepositoryData> */
-        return Cache::remember(
-            key: 'github-repositories',
-            ttl: now()->addMonth(),
-            callback: fn (): Collection => collect($responseData)
-                ->reject(fn (array $value): bool => $value['fork'] === true || ! in_array($value['name'], $only))
-                ->map(fn (array $data): RepositoryData => RepositoryData::from($data))
+        return $this->remember(
+            key: self::CACHE_KEY,
+            ttl: now()->addDays(7),
+            toCollection: fn (array $payload): Collection => $this->collect($payload),
         );
+    }
+
+    protected function endpoint(): string
+    {
+        return 'https://api.github.com/orgs/laravelcm/repos';
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    protected function queryParameters(): array
+    {
+        return ['per_page' => 100];
+    }
+
+    protected function errorLogPrefix(): string
+    {
+        return 'Github repositories fetch failed';
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $payload
+     * @return Collection<int, RepositoryData>
+     */
+    private function collect(array $payload): Collection
+    {
+        return collect($payload)
+            ->reject(fn (array $repository): bool => ($repository['fork'] ?? false) === true
+                || ! in_array($repository['name'] ?? null, self::SHOWCASED_REPOSITORIES, true))
+            ->map(fn (array $repository): RepositoryData => RepositoryData::from($repository))
+            ->values();
     }
 }

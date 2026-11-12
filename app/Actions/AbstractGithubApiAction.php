@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use Closure;
+use DateTimeInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -20,6 +24,32 @@ abstract class AbstractGithubApiAction
     abstract protected function queryParameters(): array;
 
     abstract protected function errorLogPrefix(): string;
+
+    /**
+     * A failed fetch is kept ten minutes only, so an outage neither empties the page for the whole
+     * duration nor sends every visitor to GitHub.
+     *
+     * @template TValue
+     *
+     * @param  Closure(array<int, array<string, mixed>>): Collection<int, TValue>  $toCollection
+     * @return Collection<int, TValue>
+     */
+    protected function remember(string $key, DateTimeInterface $ttl, Closure $toCollection): Collection
+    {
+        /** @var Collection<int, TValue>|null $cached */
+        $cached = Cache::get($key);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $payload = $this->fetch();
+        $collection = $toCollection($payload ?? []);
+
+        Cache::put($key, $collection, $payload === null ? now()->addMinutes(10) : $ttl);
+
+        return $collection;
+    }
 
     /**
      * @return array<int, array<string, mixed>>|null

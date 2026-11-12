@@ -65,7 +65,8 @@
                 <button
                     @click="slideLeft()"
                     type="button"
-                    class="flex size-8 items-center justify-center rounded-full text-gray-400 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:bg-gray-800 dark:text-gray-500"
+                    aria-label="{{ __('global.scroll_left') }}"
+                    class="flex size-8 items-center justify-center rounded-full text-gray-500 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-800 dark:text-gray-400"
                 >
                     <x-untitledui-chevron-left class="size-6" aria-hidden="true" />
                 </button>
@@ -74,7 +75,7 @@
             <nav
                 @scroll="onScroll()"
                 class="hide-scroll -mb-px flex items-center overflow-x-auto scroll-smooth py-2 pl-4 pr-10"
-                aria-label="Tabs"
+                aria-label="{{ __('pages/article.tags') }}"
                 id="tags"
             >
                 @foreach ($tags as $tag)
@@ -101,7 +102,8 @@
                 <button
                     @click="slideRight()"
                     type="button"
-                    class="flex size-8 items-center justify-center rounded-full text-gray-400 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:bg-gray-800 dark:text-gray-500"
+                    aria-label="{{ __('global.scroll_right') }}"
+                    class="flex size-8 items-center justify-center rounded-full text-gray-500 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-800 dark:text-gray-400"
                 >
                     <x-untitledui-chevron-right class="size-6" aria-hidden="true" />
                 </button>

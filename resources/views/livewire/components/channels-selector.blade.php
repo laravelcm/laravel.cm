@@ -25,7 +25,7 @@
                 {{ $this->currentChannel ? $this->currentChannel->name : __('pages/forum.channel_lists') }}
             </span>
             <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                <x-untitledui-chevron-down class="size-5 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                <x-untitledui-chevron-down class="size-5 text-gray-500 dark:text-gray-400" aria-hidden="true" />
             </span>
         </button>
 
@@ -69,7 +69,7 @@
                                 <button
                                     type="button"
                                     @click="selectChannel({{ $channel->id }})"
-                                    class="inline-flex items-center py-1 px-2 text-[10px] text-gray-700 font-medium rounded-md bg-gray-100 hover:bg-gray-200/50 ring-1 ring-inset ring-gray-200 dark:text-gray-300 dark:bg-white/10 dark:hover:bg-white/30 dark:ring-white/10"
+                                    class="inline-flex min-h-6 items-center rounded-md bg-gray-100 px-2 py-1 text-[10px] font-medium text-gray-700 ring-1 ring-gray-200 ring-inset hover:bg-gray-200/50 dark:bg-white/10 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-white/30"
                                 >
                                     {{ __('pages/forum.view_channel') }}
                                 </button>

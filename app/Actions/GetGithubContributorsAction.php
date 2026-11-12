@@ -6,11 +6,10 @@ namespace App\Actions;
 
 use App\Data\ContributorData;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 
 final class GetGithubContributorsAction extends AbstractGithubApiAction
 {
-    private const string CACHE_KEY = 'github-contributors.v2';
+    private const string CACHE_KEY = 'github-contributors.v3';
 
     private const int MAX_CONTRIBUTORS = 100;
 
@@ -27,11 +26,10 @@ final class GetGithubContributorsAction extends AbstractGithubApiAction
      */
     public function __invoke(): Collection
     {
-        /** @var Collection<int, ContributorData> */
-        return Cache::flexible(
+        return $this->remember(
             key: self::CACHE_KEY,
-            ttl: [now()->addDays(7), now()->addDays(14)],
-            callback: fn (): Collection => $this->collect(),
+            ttl: now()->addDays(7),
+            toCollection: fn (array $payload): Collection => $this->collect($payload),
         );
     }
 
@@ -54,20 +52,14 @@ final class GetGithubContributorsAction extends AbstractGithubApiAction
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $payload
      * @return Collection<int, ContributorData>
      */
-    private function collect(): Collection
+    private function collect(array $payload): Collection
     {
-        $payload = $this->fetch();
-
-        if ($payload === null) {
-            return collect();
-        }
-
-        /** @var array<int, array{login?: string, avatar_url?: string}> $payload */
         return collect($payload)
             ->filter(
-                fn (array $contributor): bool => isset($contributor['login'])
+                fn (array $contributor): bool => is_string($contributor['login'] ?? null)
                 && $contributor['login'] !== ''
                 && ! in_array(mb_strtolower($contributor['login']), self::EXCLUDED_CONTRIBUTORS, true),
             )

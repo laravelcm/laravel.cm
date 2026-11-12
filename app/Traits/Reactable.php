@@ -16,7 +16,7 @@ trait Reactable
 {
     public function getReactionsSummary(): Collection
     {
-        if ($this->relationLoaded('reactions') && $this->reactions->isNotEmpty()) {
+        if ($this->relationLoaded('reactions')) {
             return $this->reactions->groupBy('name')->map(fn ($group): array => [
                 'name' => $group->firstOrFail()->name,
                 'count' => $group->sum('count') ?: $group->count(),

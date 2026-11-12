@@ -60,14 +60,15 @@
                                             </flux:text>
                                         @endif
 
-                                        <flux:text class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                                        <flux:text class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                                             {{ $notification->created_at->diffForHumans() }}
                                         </flux:text>
                                     </div>
                                     <button
                                         type="button"
                                         wire:click="markAsRead('{{ $notification->id }}')"
-                                        class="inline-flex items-center text-gray-400 dark:text-gray-500 text-sm hover:text-gray-600 dark:hover:text-gray-300"
+                                        aria-label="{{ __('notifications.database.mark_as_read_action') }}"
+                                        class="inline-flex items-center p-1 text-sm text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
                                     >
                                         <x-untitledui-check class="size-4" aria-hidden="true" />
                                     </button>
@@ -78,7 +79,7 @@
                 </div>
             @empty
                 <div class="flex flex-col gap-2 items-center justify-center h-full p-6">
-                    <x-untitledui-bell class="size-12 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                    <x-untitledui-bell class="size-12 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                     <flux:heading class="text-gray-900 dark:text-white">
                         {{ __('notifications.database.no_notifications') }}
                     </flux:heading>

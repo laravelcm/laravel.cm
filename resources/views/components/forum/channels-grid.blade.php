@@ -16,7 +16,7 @@
                         <span class="absolute inset-0"></span>
                     </x-link>
                 </div>
-                <span class="text-xs font-mono leading-5 text-gray-400 dark:text-gray-500">
+                <span class="font-mono text-xs/5 text-gray-500 dark:text-gray-400">
                     {{ __('pages/forum.threads_count', ['count' => $channel->threads_count]) }}
                 </span>
             </header>

@@ -18,7 +18,7 @@
             <form wire:submit="save" class="min-w-0 flex-1">
                 <livewire:markdown-editor
                     wire:model="body"
-                    placeholder="Écrivez votre commentaire..."
+                    :placeholder="__('pages/discussion.placeholder')"
                     :rows="5"
                 />
 

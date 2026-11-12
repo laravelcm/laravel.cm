@@ -13,13 +13,17 @@ final readonly class MediaCacheService
 {
     public function getCachedMediaUrl(HasCachedMediaInterface&HasMedia $model, string $collection, ?string $conversion = null): ?string
     {
-        $cacheKey = $this->buildCacheKey($model, $collection, $conversion);
+        $cacheKey = $model->getCacheKey($collection);
+        $urls = $this->cachedUrls($cacheKey);
+        $conversion ??= '';
 
-        return Cache::remember(
-            $cacheKey,
-            $model->getCacheTtl(),
-            fn (): ?string => $this->resolveMediaUrl($model, $collection, $conversion)
-        );
+        if (! array_key_exists($conversion, $urls)) {
+            $urls[$conversion] = $this->resolveMediaUrl($model, $collection, $conversion);
+
+            Cache::put($cacheKey, $urls, $model->getCacheTtl());
+        }
+
+        return $urls[$conversion];
     }
 
     public function flushCache(HasCachedMediaInterface&HasMedia $model, ?string $collection = null): void
@@ -42,17 +46,20 @@ final readonly class MediaCacheService
         return filled($conversion) ? $media->getUrl($conversion) : $media->getUrl();
     }
 
-    private function buildCacheKey(HasCachedMediaInterface $model, string $collection, ?string $conversion = null): string
+    /**
+     * Entries written before the urls of a collection shared one key hold a single url and are rebuilt.
+     *
+     * @return array<string, string|null>
+     */
+    private function cachedUrls(string $cacheKey): array
     {
-        $suffix = filled($conversion) ? '.'.$conversion : '';
+        $urls = Cache::get($cacheKey);
 
-        return $model->getCacheKey($collection).$suffix;
+        return is_array($urls) ? array_filter($urls, fn (mixed $url): bool => is_string($url) || $url === null) : [];
     }
 
     private function flushCollectionCache(HasCachedMediaInterface $model, string $collection): void
     {
-        $baseKey = $model->getCacheKey($collection);
-
-        resolve(CacheInvalidationService::class)->invalidateByPattern($baseKey);
+        Cache::forget($model->getCacheKey($collection));
     }
 }

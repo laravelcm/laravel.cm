@@ -45,7 +45,7 @@
                     @if ($user->location)
                         <div class="mt-1 text-sm flex items-center gap-2">
                             <h5 class="sr-only">{{ __('pages/account.account.location') }}</h5>
-                            <x-untitledui-marker-pin-02 class="size-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                            <x-untitledui-marker-pin-02 class="size-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                             <p class="text-gray-500 dark:text-gray-400">
                                 {{ $user->location }}
                             </p>
@@ -62,12 +62,12 @@
                     @endif
 
                     @if ($user->githubUsername() || $user->twitter() || $user->linkedin() || $user->website)
-                        <div class="mt-5 flex items-center gap-3">
+                        <div class="mt-5 flex items-center gap-2">
                             @if ($user->githubUsername())
                                 <a
                                     href="https://github.com/{{ $user->githubUsername() }}"
                                     target="_blank"
-                                    class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                                    class="p-0.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                 >
                                     <span class="sr-only">Github</span>
                                     <x-icon.github class="size-5" aria-hidden="true" />
@@ -78,7 +78,7 @@
                                 <a
                                     href="https://twitter.com/{{ $user->twitter() }}"
                                     target="_blank"
-                                    class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                                    class="p-0.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                 >
                                     <span class="sr-only">Twitter</span>
                                     <x-phosphor-x-logo-bold class="size-5" aria-hidden="true" />
@@ -89,7 +89,7 @@
                                 <a
                                     href="https://www.linkedin.com/in/{{ $user->linkedin() }}"
                                     target="_blank"
-                                    class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                                    class="p-0.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                 >
                                     <span class="sr-only">LinkedIn</span>
                                     <x-phosphor-linkedin-logo-fill class="size-5" aria-hidden="true" />
@@ -100,7 +100,7 @@
                                 <a
                                     href="{{ $user->website }}?utm_source=laravel.cm"
                                     target="_blank"
-                                    class="text-sm text-gray-500 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                                    class="p-0.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                 >
                                     <span class="sr-only">{{ __('global.website') }}</span>
                                     <x-untitledui-globe class="size-5" stroke-width="1.5" aria-hidden="true" />

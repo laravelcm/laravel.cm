@@ -9,6 +9,9 @@
                (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}')).scrollIntoView()
             JS
             : '';
+
+    $hasPageUrls = ! in_array(\Livewire\WithoutUrlPagination::class, class_uses_recursive($__livewire), true);
+    $pageLinkTag = $hasPageUrls ? 'a' : 'button';
 @endphp
 
 <div>
@@ -36,16 +39,16 @@
                             {!! __('pagination.previous') !!}
                         </button>
                     @else
-                        <button
-                            type="button"
-                            wire:click="previousPage('{{ $paginator->getPageName() }}')"
+                        <{{ $pageLinkTag }}
+                            @if ($hasPageUrls) href="{{ url($paginator->previousPageUrl()) }}" @else type="button" @endif
+                            wire:click.prevent="previousPage('{{ $paginator->getPageName() }}')"
                             x-on:click="{{ $scrollIntoViewJsSnippet }}"
                             wire:loading.attr="disabled"
                             dusk="previousPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}"
                             class="focus:shadow-outline-green relative inline-flex items-center rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium leading-5 text-gray-900 transition duration-150 ease-in-out hover:text-gray-500 dark:text-gray-400 focus:border-green-300 focus:outline-hidden active:bg-skin-footer"
                         >
                             {!! __('pagination.previous') !!}
-                        </button>
+                        </{{ $pageLinkTag }}>
                     @endif
                 @endif
             </span>
@@ -66,16 +69,16 @@
                             {!! __('pagination.next') !!}
                         </button>
                     @else
-                        <button
-                            type="button"
-                            wire:click="nextPage('{{ $paginator->getPageName() }}')"
+                        <{{ $pageLinkTag }}
+                            @if ($hasPageUrls) href="{{ url($paginator->nextPageUrl()) }}" @else type="button" @endif
+                            wire:click.prevent="nextPage('{{ $paginator->getPageName() }}')"
                             x-on:click="{{ $scrollIntoViewJsSnippet }}"
                             wire:loading.attr="disabled"
                             dusk="nextPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}"
                             class="focus:shadow-outline-green relative inline-flex items-center rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium leading-5 text-gray-900 transition duration-150 ease-in-out hover:text-gray-500 dark:text-gray-400 focus:border-green-300 focus:outline-hidden active:bg-skin-footer"
                         >
                             {!! __('pagination.next') !!}
-                        </button>
+                        </{{ $pageLinkTag }}>
                     @endif
                 @else
                     <span

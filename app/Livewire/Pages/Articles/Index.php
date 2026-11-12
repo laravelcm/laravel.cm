@@ -49,6 +49,8 @@ final class Index extends Component
 
     public function render(): View
     {
+        seo(['description' => __('pages/article.meta_description')]);
+
         return view('livewire.pages.articles.index', [
             'articles' => Article::with([
                 'tags',

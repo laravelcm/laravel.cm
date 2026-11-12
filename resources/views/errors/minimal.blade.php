@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="trim(View::yieldContent('code').' '.View::yieldContent('title'))">
     <x-container class="py-24 lg:py-32 lg:max-w-xl">
         <div class="text-center">
             <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">

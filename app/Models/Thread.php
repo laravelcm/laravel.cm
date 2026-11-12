@@ -47,6 +47,8 @@ use Laravelcm\Sentinel\Contracts\Scannable;
 use Laravelcm\Sentinel\Traits\HasContentIssues;
 use Spatie\Feed\Feedable;
 use Spatie\Feed\FeedItem;
+use Spatie\Sitemap\Contracts\Sitemapable;
+use Spatie\Sitemap\Tags\Url;
 
 /**
  * @property-read int $id
@@ -72,7 +74,7 @@ use Spatie\Feed\FeedItem;
 #[UsePolicy(ThreadPolicy::class)]
 #[Unguarded]
 #[RouteKey('slug')]
-final class Thread extends Model implements Feedable, ReactableInterface, ReplyInterface, Scannable, SpamReportableContract, SubscribeInterface, Viewable
+final class Thread extends Model implements Feedable, ReactableInterface, ReplyInterface, Scannable, Sitemapable, SpamReportableContract, SubscribeInterface, Viewable
 {
     use HasAuthor;
     use HasContentIssues;
@@ -212,6 +214,14 @@ final class Thread extends Model implements Feedable, ReactableInterface, ReplyI
             ->link(route('forum.show', $this->slug))
             ->authorName($this->user->name)
             ->category('Forum');
+    }
+
+    public function toSitemapTag(): Url
+    {
+        return Url::create(route('forum.show', $this))
+            ->setLastModificationDate($this->last_posted_at ?? Date::create($this->updated_at))
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY)
+            ->setPriority(0.5);
     }
 
     /**

@@ -11,7 +11,6 @@ use App\Models\Traits\HasAuthor;
 use App\Models\Traits\HasLocaleScope;
 use App\Models\Traits\HasPublicId;
 use App\Models\Traits\HasSlug;
-use App\Observers\ArticleObserver;
 use App\Policies\ArticlePolicy;
 use App\Traits\HasTags;
 use App\Traits\Reactable;
@@ -19,7 +18,6 @@ use App\Traits\RecordsActivity;
 use Carbon\CarbonInterface;
 use CyrildeWit\EloquentViewable\Concerns\InteractsWithViews;
 use CyrildeWit\EloquentViewable\Contracts\Viewable;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -64,7 +62,6 @@ use Spatie\Sitemap\Tags\Url;
  * @property-read CarbonInterface $updated_at
  * @property-read Collection<int, Tag> $tags
  */
-#[ObservedBy(ArticleObserver::class)]
 #[UsePolicy(ArticlePolicy::class)]
 #[Unguarded]
 #[RouteKey('slug')]

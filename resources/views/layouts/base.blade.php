@@ -16,13 +16,13 @@
     <link rel="mask-icon" href="{{ asset('/images/favicons/safari-pinned-tab.svg') }}" color="#5bbad5" />
     <meta name="msapplication-TileColor" content="#ffffff" />
     <meta name="theme-color" content="#ffffff" />
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     @if ($title)
         @php(seo()->title($title))
     @endif
 
     <x-seo::meta />
+    @include('feed::links')
 
     @if (request()->is('account*') || request()->is('dashboard*'))
         <meta name="robots" content="noindex, nofollow">
@@ -30,8 +30,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Fira+Code:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 
     @fluxAppearance(['nonce' => Vite::cspNonce()])
@@ -39,7 +39,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @production
-        <!-- Google tag (gtag.js) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-VNZ1H578TL"></script>
         <script nonce="{{ Vite::cspNonce() }}">
             window.dataLayer = window.dataLayer || [];
@@ -64,6 +63,13 @@
     </script>
 </head>
 <body class="h-full font-sans text-gray-500 antialiased dark:text-gray-400 dark:bg-line-black selection:bg-primary-500 selection:text-white">
+    <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-gray-900 focus:outline-2 focus:outline-primary-600"
+    >
+        {{ __('global.skip_to_content') }}
+    </a>
+
     @persist('bb-banner')
         <div id="bb-banner-container" class="fixed inset-x-0 top-0 z-50"></div>
     @endpersist

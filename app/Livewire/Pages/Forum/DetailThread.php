@@ -24,10 +24,13 @@ final class DetailThread extends Component
     {
         views($this->thread)
             ->cooldown(now()->addHour())
+            ->queue()
             ->record();
 
         $this->thread->load('channels', 'channels.parent', 'user', 'user.media', 'replies', 'solutionReply')
             ->loadCount('views');
+
+        seo(['description' => $this->thread->excerpt(160)]);
     }
 
     public function edit(): void

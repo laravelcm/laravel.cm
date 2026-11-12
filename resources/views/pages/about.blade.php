@@ -192,8 +192,17 @@
                                         <ul role="list" class="flex space-x-4">
                                             @foreach ($profile['social_links'] as $platform => $url)
                                                 <li>
-                                                    <a href="{{ $url }}" target="_blank" class="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400">
+                                                    <a href="{{ $url }}" target="_blank" class="inline-flex p-0.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
                                                         <span class="sr-only">{{ ucfirst($platform) }}</span>
+                                                        <x-dynamic-component
+                                                            :component="match ($platform) {
+                                                                'twitter' => 'phosphor-x-logo-bold',
+                                                                'linkedin' => 'phosphor-linkedin-logo-fill',
+                                                                default => 'icon.'.$platform,
+                                                            }"
+                                                            class="size-5"
+                                                            aria-hidden="true"
+                                                        />
                                                     </a>
                                                 </li>
                                             @endforeach

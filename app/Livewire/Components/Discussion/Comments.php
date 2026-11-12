@@ -59,7 +59,7 @@ final class Comments extends Component
     {
         $replies = collect();
 
-        foreach ($this->discussion->replies->load(['allChildReplies', 'user', 'user.media']) as $reply) {
+        foreach ($this->discussion->replies->load(['user.media', 'reactions', 'allChildReplies.user.media', 'allChildReplies.reactions']) as $reply) {
             /** @var Reply $reply */
             if ($reply->allChildReplies->isNotEmpty()) {
                 foreach ($reply->allChildReplies as $childReply) {

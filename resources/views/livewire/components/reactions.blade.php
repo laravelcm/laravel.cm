@@ -6,20 +6,22 @@
      x-on:liked="showReactions = false"
 >
     @php
-        $buttonClasses = 'inline-flex items-center justify-center size-6 rounded-full focus:outline-hidden';
+        $buttonClasses = 'inline-flex items-center justify-center size-6 rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500';
     @endphp
 
     @if ($model->reactions->isEmpty())
         <button
             @click="showReactions = ! showReactions"
-            class="group inline-flex items-center gap-2 text-sm leading-5 text-gray-500 dark:text-gray-400 hover:underline focus:outline-hidden"
+            class="group inline-flex min-h-6 min-w-6 items-center justify-center gap-2 text-sm/5 text-gray-500 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-400"
         >
             @if ($withPlaceHolder)
                 {{ __('global.first_to_react') }}
+            @else
+                <span class="sr-only">{{ __('global.first_to_react') }}</span>
             @endif
 
             <x-untitledui-heart
-                class="size-5 text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+                class="size-5 text-gray-500 group-hover:text-gray-600 dark:text-gray-400 dark:group-hover:text-gray-300"
                 stroke-width="1.5"
                 aria-hidden="true"
             />
@@ -27,6 +29,7 @@
     @else
         <button
             @click="showReactions = ! showReactions"
+            aria-label="{{ trans_choice('global.reactions_count', $model->reactions->count()) }}"
             @class([
                 'group relative flex items-center h-8 cursor-pointer items-center justify-between',
                 'rounded-lg bg-white px-3 py-2 shadow hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700' => $withBackground,
@@ -35,7 +38,7 @@
             @if ($direction === 'vertical')
                 <div class="flex flex-col items-center justify-center gap-y-1">
                     <x-untitledui-heart
-                        class="size-5 text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+                        class="size-5 text-gray-500 group-hover:text-gray-600 dark:text-gray-400 dark:group-hover:text-gray-300"
                         stroke-width="1.5"
                         aria-hidden="true"
                     />
@@ -52,7 +55,7 @@
                                     loading="lazy"
                                     class="size-4"
                                     src="{{ asset("/images/reactions/{$reactionSummary['name']}.svg") }}"
-                                    alt="{{ $reactionSummary['name'] }} emoji"
+                                    alt="{{ __('global.reaction_names.'.$reactionSummary['name']) }}"
                                 />
                                 @if ($reactionSummary['count'] > 1)
                                     <span class="absolute -top-1 -right-1 inline-flex items-center justify-center size-3 text-[8px] font-semibold text-white bg-primary-500 rounded-full">
@@ -86,28 +89,28 @@
         <div class="rounded-xl bg-white ring-1 ring-inset ring-gray-100 px-3 py-1.5 dark:bg-gray-800 dark:ring-white/10">
             <div class="reactions flex items-center gap-4">
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('clap')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/clap.svg') }}" class="size-5" alt="clap emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/clap.svg') }}" class="size-5" alt="{{ __('global.reaction_names.clap') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('fire')">
-                    <img loading="lazy"  src="{{ asset('/images/reactions/fire.svg') }}" class="size-5" alt="fire emoji" />
+                    <img loading="lazy"  src="{{ asset('/images/reactions/fire.svg') }}" class="size-5" alt="{{ __('global.reaction_names.fire') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('handshake')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/handshake.svg') }}" class="size-5" alt="handshake emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/handshake.svg') }}" class="size-5" alt="{{ __('global.reaction_names.handshake') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('joy')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/joy.svg') }}" class="size-5" alt="joy emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/joy.svg') }}" class="size-5" alt="{{ __('global.reaction_names.joy') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('love')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/love.svg') }}" class="size-5" alt="love emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/love.svg') }}" class="size-5" alt="{{ __('global.reaction_names.love') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('money')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/money.svg') }}" class="size-5" alt="money emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/money.svg') }}" class="size-5" alt="{{ __('global.reaction_names.money') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('party')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/party.svg') }}" class="size-5" alt="party emoji" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/party.svg') }}" class="size-5" alt="{{ __('global.reaction_names.party') }}" />
                 </button>
                 <button type="button" class="{{ $buttonClasses }}" wire:click="userReacted('pray')">
-                    <img loading="lazy" src="{{ asset('/images/reactions/pray.svg') }}" class="size-5" alt="pray" />
+                    <img loading="lazy" src="{{ asset('/images/reactions/pray.svg') }}" class="size-5" alt="{{ __('global.reaction_names.pray') }}" />
                 </button>
             </div>
         </div>

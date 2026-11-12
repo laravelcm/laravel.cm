@@ -127,6 +127,7 @@
                                     href="https://twitter.com/share?text={{ urlencode('"' . $article->title . '" par ' . ($article->user->twitter() ? '@' . $article->user->twitter() : $article->user->name) . ' #caparledev - ') }}&url={{ urlencode(route('articles.show', $article)) }}"
                                     class="inline-flex items-center py-1.5 px-3 bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/20 rounded-md text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5"
                                     target="_blank"
+                                    aria-label="{{ __('pages/article.share_on', ['network' => 'X']) }}"
                                 >
                                     <x-phosphor-x-logo class="size-5" aria-hidden="true" />
                                 </a>
@@ -134,6 +135,7 @@
                                     href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('articles.show', $article)) }}&quote={{ urlencode('"' . $article->title . '" par ' . $article->user->name . ' - ') }}"
                                     class="inline-flex items-center py-1.5 px-3 bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/20 rounded-md text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5"
                                     target="_blank"
+                                    aria-label="{{ __('pages/article.share_on', ['network' => 'Facebook']) }}"
                                 >
                                     <x-phosphor-facebook-logo class="size-5" aria-hidden="true" />
                                 </a>
@@ -141,6 +143,7 @@
                                     href="https://www.linkedin.com/shareArticle?mini=true&url={{ urlencode(route('articles.show', $article)) }}&title={{ urlencode('"' . $article->title . '" par ' . $article->user->name . ' - ') }}"
                                     class="inline-flex items-center py-1.5 px-3 bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/20 rounded-md text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5"
                                     target="_blank"
+                                    aria-label="{{ __('pages/article.share_on', ['network' => 'LinkedIn']) }}"
                                 >
                                     <x-phosphor-linkedin-logo class="size-5" aria-hidden="true" />
                                 </a>
@@ -162,7 +165,7 @@
                                         >
                                             {{ $next->title }}
                                         </x-link>
-                                        <span class="text-sm text-gray-400 dark:text-gray-500">
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">
                                             {{ __('global.read_time', ['time' => $next->readTime()]) }}
                                         </span>
                                     </div>

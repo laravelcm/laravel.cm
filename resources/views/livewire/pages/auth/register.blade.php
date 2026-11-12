@@ -1,7 +1,7 @@
 <x-layouts.auth-card>
     <div class="w-full max-w-sm space-y-8">
         <div class="space-y-6">
-            <flux:heading level="2" class="text-center font-heading" size="xl">
+            <flux:heading level="1" class="text-center font-heading" size="xl">
                 {{ __('pages/auth.register.page_title') }}
             </flux:heading>
 
@@ -15,6 +15,7 @@
                 :label="__('validation.attributes.name')"
                 type="text"
                 wire:model="form.name"
+                autocomplete="name"
                 placeholder="John Doe"
             />
 
@@ -22,6 +23,7 @@
                 :label="__('validation.attributes.email')"
                 type="email"
                 wire:model="form.email"
+                autocomplete="email"
                 placeholder="email@gmail.com"
             />
 
@@ -30,6 +32,7 @@
                 :description="__('validation.hints.username')"
                 type="text"
                 wire:model="form.username"
+                autocomplete="username"
                 placeholder="john.doe"
             />
 
@@ -39,6 +42,7 @@
                 type="password"
                 placeholder="*******"
                 wire:model="form.password"
+                autocomplete="new-password"
             />
 
             <flux:button variant="primary" type="submit" class="w-full border-0">
@@ -53,7 +57,7 @@
 
     <x-slot:content>
         <div>
-            <flux:heading level="3" class="font-heading" size="xl">
+            <flux:heading level="2" class="font-heading" size="xl">
                 {{ __('pages/auth.register.join_us') }}
             </flux:heading>
 

@@ -151,14 +151,14 @@
                         @endif
                     </div>
                     @if ($hasEntries)
-                        <span class="text-sm tabular-nums text-gray-400" x-text="formatTime(elapsed)"></span>
+                        <span class="text-sm text-gray-500 tabular-nums dark:text-gray-400" x-text="formatTime(elapsed)"></span>
                     @endif
                 </div>
 
                 <div class="bg-white ring-1 ring-gray-200 dark:bg-gray-950 dark:ring-white/10 rounded-lg max-h-[70vh] overflow-y-auto px-5 py-4">
                     @if (! $hasEntries)
                         <div class="flex min-h-80 items-center justify-center">
-                            <div class="text-center text-gray-400">
+                            <div class="text-center text-gray-500 dark:text-gray-400">
                                 <x-phosphor-robot-duotone class="mx-auto mb-3 size-10 text-gray-300 dark:text-gray-600" />
                                 <p class="text-sm">Configurez les parametres et lancez la generation</p>
                             </div>
@@ -187,7 +187,7 @@
                                                         <flux:heading size="sm">Initialisation</flux:heading>
                                                         <x-heroicon-m-chevron-up class="size-3.5 text-gray-400 transition-transform" x-bind:class="!open && 'rotate-180'" />
                                                     </div>
-                                                    <span class="text-xs tabular-nums text-gray-400">0.1s</span>
+                                                    <span class="text-xs text-gray-500 tabular-nums dark:text-gray-400">0.1s</span>
                                                 </div>
                                                 <div x-show="open" x-collapse class="mt-2 rounded-lg bg-gray-50 py-2 px-4 space-y-1.5 dark:bg-gray-800">
                                                     <div class="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
@@ -243,7 +243,7 @@
                                                         <x-heroicon-m-chevron-up class="size-3.5 text-gray-400 transition-transform" x-bind:class="!open && 'rotate-180'" />
                                                     </div>
                                                     @if ($passResultEntry)
-                                                        <span class="text-xs tabular-nums text-gray-400">{{ $passResultEntry['elapsed'] ?? 0 }}s</span>
+                                                        <span class="text-xs text-gray-500 tabular-nums dark:text-gray-400">{{ $passResultEntry['elapsed'] ?? 0 }}s</span>
                                                     @endif
                                                 </div>
                                                 <div x-show="open" x-collapse class="mt-2 rounded-lg bg-gray-50 py-2 px-4 space-y-1 dark:bg-gray-800">
@@ -266,7 +266,7 @@
                                                                 </svg>
                                                             @endif
                                                             <span>{{ $sourceDomain }}</span>
-                                                            <span class="text-xs text-gray-400">{{ $sourcePath }}</span>
+                                                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ $sourcePath }}</span>
                                                             <span class="flex-1 border-b border-dashed border-gray-300 dark:border-gray-600"></span>
                                                             @if ($sourceSuccess === true)
                                                                 <flux:badge size="sm" color="emerald">done</flux:badge>
@@ -329,7 +329,7 @@
                                         <flux:timeline.content>
                                             <div class="flex flex-1 items-center justify-between">
                                                 <flux:heading size="sm" class="text-emerald-600 dark:text-emerald-400">Termine — {{ $entry['count'] ?? 0 }} article(s) soumis</flux:heading>
-                                                <span class="text-xs tabular-nums text-gray-400">{{ $entry['duration'] ?? 0 }}s total</span>
+                                                <span class="text-xs text-gray-500 tabular-nums dark:text-gray-400">{{ $entry['duration'] ?? 0 }}s total</span>
                                             </div>
                                         </flux:timeline.content>
                                     </flux:timeline.item>
@@ -343,7 +343,7 @@
                                             <div class="flex flex-1 items-center justify-between">
                                                 <flux:text class="text-red-600 dark:text-red-400">{{ $entry['message'] ?? 'Erreur inconnue' }}</flux:text>
                                                 @if (isset($entry['elapsed']))
-                                                    <span class="text-xs tabular-nums text-gray-400">{{ $entry['elapsed'] }}s</span>
+                                                    <span class="text-xs text-gray-500 tabular-nums dark:text-gray-400">{{ $entry['elapsed'] }}s</span>
                                                 @endif
                                             </div>
                                         </flux:timeline.content>

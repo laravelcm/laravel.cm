@@ -3,7 +3,7 @@
     <div
         class="absolute left-1/2 top-0 ml-[3rem] h-[8rem] w-[10.25rem] dark:[mask-image:linear-gradient(white,transparent)]">
         <div
-            class="absolute inset-0 bg-gradient-to-r from-sky-300 to-sky-500 opacity-40 [mask-image:radial-gradient(farthest-side_at_top,white,transparent)] dark:from-sky-300/30 dark:to-sky-500/30 dark:opacity-100">
+            class="absolute inset-0 bg-linear-to-r from-sky-300 to-sky-500 mask-[radial-gradient(farthest-side_at_top,white,transparent)] opacity-40 dark:from-sky-300/30 dark:to-sky-500/30 dark:opacity-100">
             <svg aria-hidden="true"
                  class="absolute inset-x-0 inset-y-[-50%] h-[200%] w-full skew-y-[-18deg] fill-black/40 stroke-black/50 mix-blend-overlay dark:fill-white/2.5 dark:stroke-white/5">
                 <defs>
@@ -25,7 +25,7 @@
             <path d="M.016 439.5s-9.5-300 434-300S882.516 20 882.516 20V0h230.004v439.5H.016Z" />
         </svg>
     </div>
-    <a href="https://ui.lndev.me?utm_source=laravel.cm" target="_blank">
+    <a href="https://ui.lndev.me?utm_source=laravel.cm" target="_blank" aria-label="ln-ui">
         <svg viewBox="0 0 104 24" xmlns="http://www.w3.org/2000/svg" class="h-6" aria-hidden="true">
             <rect width="24" height="24" rx="6" class="fill-[#060911] dark:fill-white" />
             <path

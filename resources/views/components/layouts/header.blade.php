@@ -20,7 +20,7 @@
         <nav class="flex z-10 h-16 items-center justify-between">
             <div class="flex flex-1 items-center">
                 <div class="flex shrink-0 items-center">
-                    <x-link :href="route('home')" class="inline-flex items-center gap-1">
+                    <x-link :href="route('home')" :aria-label="__('global.site_name')" class="inline-flex items-center gap-1">
                         <x-brand.icon class="block h-7 w-auto sm:h-8" aria-hidden="true" />
 
                         @if (isHolidayWeek())
@@ -43,7 +43,7 @@
                     type="button"
                     x-data
                     @click="window.dispatchEvent(new CustomEvent('open-spotlight'))"
-                    class="hidden lg:flex items-center gap-2 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition"
+                    class="hidden items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-500 transition hover:text-gray-600 lg:flex dark:border-white/10 dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
                 >
                     <x-heroicon-m-magnifying-glass class="size-4" />
                     <span>{{ __('command-palette.placeholder') }}</span>
@@ -53,12 +53,12 @@
                     type="button"
                     x-data
                     @click="window.dispatchEvent(new CustomEvent('open-spotlight'))"
+                    aria-label="{{ __('global.search') }}"
                     class="lg:hidden inline-flex items-center p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
                 >
                     <x-heroicon-m-magnifying-glass class="size-5" aria-hidden="true" />
                 </button>
 
-                <!-- Large screen authenticate links -->
                 <div class="hidden items-center gap-6 lg:flex">
                     @guest
                         <x-nav.item
@@ -93,11 +93,10 @@
                     @endguest
                 </div>
 
-                <!-- Mobile menu button -->
                 <div class="lg:hidden">
                     <button
                         type="button"
-                        class="inline-flex items-center justify-center py-2 text-gray-400 hover:text-gray-500 dark:text-gray-400 focus:outline-hidden"
+                        class="inline-flex items-center justify-center py-2 text-gray-500 hover:text-gray-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-400"
                         aria-controls="mobile-menu"
                         @click="open = !open"
                         aria-expanded="false"
@@ -123,13 +122,13 @@
                         <div class="divide-y-2 divide-gray-50 rounded-xl bg-white shadow-md ring-1 ring-black/5 dark:bg-gray-800 dark:divide-white/10 dark:ring-white/10">
                             <div class="p-4">
                                 <div class="flex items-center justify-between">
-                                    <x-link href="/">
+                                    <x-link href="/" :aria-label="__('global.site_name')">
                                         <x-brand class="h-9 w-auto text-gray-900 dark:text-white" aria-hidden="true" />
                                     </x-link>
                                     <div class="-mr-2">
                                         <button
                                             type="button"
-                                            class="relative inline-flex items-center justify-center rounded-lg bg-white p-2 text-gray-400 dark:text-gray-500 dark:bg-gray-900 dark:hover:text-gray-400 dark:hover:bg-gray-800 hover:bg-gray-50 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-primary-500"
+                                            class="relative inline-flex items-center justify-center rounded-lg bg-white p-2 text-gray-500 hover:bg-gray-50 hover:text-gray-500 focus:ring-2 focus:ring-primary-500 focus:outline-hidden focus:ring-inset dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-400"
                                             @click="open = false;"
                                         >
                                             <span class="absolute -inset-0.5"></span>
@@ -154,7 +153,7 @@
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
                                                 {{ $user->name }}
                                             </div>
-                                            <div class="text-sm text-gray-400 dark:text-gray-500">
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">
                                                 {{ $user->email }}
                                             </div>
                                         </div>

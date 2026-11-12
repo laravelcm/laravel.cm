@@ -26,7 +26,7 @@
                             <x-user.avatar :user="$thread->user" size="sm" />
                             <div class="inline-flex flex-col gap-y-3 ring-1 ring-gray-200 bg-white py-3 px-1.5 rounded-full dark:bg-gray-800 dark:ring-white/20">
                                 <livewire:components.reactions
-                                    wire:key="$thread->id"
+                                    :key="'thread-reactions-'.$thread->id"
                                     :model="$thread"
                                     :with-place-holder="false"
                                     :with-background="false"
@@ -64,7 +64,7 @@
 
                             <x-markdown-content
                                 :content="$thread->body"
-                                class="mt-5 prose prose-emerald !prose-heading-off max-w-none text-gray-500 dark:text-gray-400 dark:prose-invert"
+                                class="prose-heading-off! prose mt-5 max-w-none text-gray-500 prose-emerald dark:text-gray-400 dark:prose-invert"
                             />
 
                             <div class="flex items-center justify-between gap-5">
@@ -85,7 +85,7 @@
                                 @endcan
 
                                 @can('report', $thread)
-                                    <livewire:components.report-spam :model="$thread" />
+                                    <x-report-spam-button :model="$thread" />
                                 @endcan
                             </div>
                         </div>
@@ -94,7 +94,7 @@
 
                 @if ($thread->replies->isNotEmpty())
                     @foreach ($thread->replies as $reply)
-                        <livewire:components.forum.reply wire:key="$reply->id" :$thread :$reply />
+                        <livewire:components.forum.reply :key="'reply-'.$reply->id" :$thread :$reply />
                     @endforeach
                 @endif
             </div>
@@ -166,4 +166,8 @@
             </flux:button>
         </div>
     </flux:modal>
+
+    @auth
+        <livewire:components.report-spam />
+    @endauth
 </div>

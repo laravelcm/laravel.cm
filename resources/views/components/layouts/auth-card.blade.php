@@ -3,8 +3,8 @@
 ])
 
 <div class="flex min-h-screen overflow-hidden">
-    <div class="flex-1 flex flex-col justify-center items-center space-y-6 py-10 px-4 lg:p-0">
-        <x-link href="/" class="group flex items-center gap-3 lg:hidden">
+    <main id="main-content" tabindex="-1" class="flex flex-1 flex-col items-center justify-center space-y-6 px-4 py-10 focus:outline-hidden lg:p-0">
+        <x-link href="/" :aria-label="__('global.site_name')" class="group flex items-center gap-3 lg:hidden">
             <x-brand class="h-12 w-auto text-gray-800 dark:text-white" aria-hidden="true" />
         </x-link>
 
@@ -16,7 +16,7 @@
                 {{ $slot }}
             </div>
         </div>
-    </div>
+    </main>
 
     <div class="relative flex-1 p-4 overflow-hidden max-lg:hidden">
         <img
@@ -34,7 +34,7 @@
                 @endif
 
                 <div>
-                    <x-link href="/" class="group flex items-center gap-3">
+                    <x-link href="/" :aria-label="__('global.site_name')" class="group flex items-center gap-3">
                         <x-brand class="h-12 w-auto text-gray-800 dark:text-white" aria-hidden="true" />
                     </x-link>
 
@@ -47,7 +47,7 @@
 
                         <div class="flex flex-col justify-center">
                             <p class="text-lg font-medium">Arthur Monney</p>
-                            <p class="text-gray-400 text-base/5">Créateur de Laravel Cameroun</p>
+                            <p class="text-base/5 text-gray-500 dark:text-gray-400">Créateur de Laravel Cameroun</p>
                         </div>
                     </div>
 

@@ -12,10 +12,8 @@ use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
-use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
-#[Lazy]
 final class Comment extends Component
 {
     use HandlesAuthorizationExceptions;
@@ -51,11 +49,6 @@ final class Comment extends Component
             'user' => auth()->user(),
             'reply' => $this->comment,
         ]);
-    }
-
-    public function placeholder(): View
-    {
-        return view('components.skeletons.comment');
     }
 
     public function render(): View

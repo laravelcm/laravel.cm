@@ -61,6 +61,7 @@ return [
 
     'database' => [
         'mark_as_read' => 'This notification has been marked as read.',
+        'mark_as_read_action' => 'Mark as read',
         'mark_all_as_read' => 'All notifications have been marked as read.',
         'mark_all_as_read_action' => 'Mark all as read',
         'no_notifications' => 'No notifications',

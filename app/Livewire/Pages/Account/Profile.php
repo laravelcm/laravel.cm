@@ -24,7 +24,7 @@ final class Profile extends Component
         /** @var SEOManager $seoManager */
         $seoManager = seo();
 
-        $seoManager->meta('robots', 'noindex, nofollow');
+        $seoManager->rawTag('robots', '<meta name="robots" content="noindex, nofollow">');
     }
 
     #[Computed(persist: true)]
