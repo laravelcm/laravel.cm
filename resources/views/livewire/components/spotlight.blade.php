@@ -115,7 +115,7 @@
                                                 @click="go('{{ $cmd['id'] }}')"
                                                 class="group flex w-full cursor-default items-center px-4 py-2 select-none text-left focus:outline-hidden"
                                                 :class="isSelected('{{ $cmd['id'] }}')
-                                                    ? 'bg-primary-600 text-white dark:bg-primary-500'
+                                                    ? 'bg-primary-700 text-white dark:bg-primary-500'
                                                     : 'hover:bg-gray-100 dark:hover:bg-white/5'"
                                             >
                                                 @if ($cmd['icon'])
@@ -157,7 +157,7 @@
                                         @click="go(result.item.id)"
                                         class="group flex w-full cursor-default items-center px-4 py-2 select-none text-left focus:outline-hidden"
                                         :class="i === selected
-                                            ? 'bg-primary-600 text-white dark:bg-primary-500'
+                                            ? 'bg-primary-700 text-white dark:bg-primary-500'
                                             : 'hover:bg-gray-100 dark:hover:bg-white/5'"
                                     >
                                         <template x-if="result.item.image">

@@ -16,7 +16,7 @@
                                 <button
                                     type="button"
                                     wire:click="redirectToSubscription({{ $subscription->subscribeable_id }}, '{{ $subscription->subscribeable_type }}')"
-                                    class="text-base/6 text-left font-medium text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-500"
+                                    class="text-base/6 text-left font-medium text-gray-900 dark:text-white hover:text-primary-700 dark:hover:text-primary-500"
                                 >
                                     {{ $subscription->subscribeAble?->title }}
                                 </button>

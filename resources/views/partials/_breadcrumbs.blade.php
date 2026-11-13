@@ -3,7 +3,7 @@
         @foreach ($breadcrumbs as $breadcrumb)
             @if ($breadcrumb->url && ! $loop->last)
                 <li>
-                    <x-link :href="$breadcrumb->url" class="text-gray-700 hover:text-primary-600 hover:underline dark:text-gray-300 dark:hover:text-primary-500">
+                    <x-link :href="$breadcrumb->url" class="text-gray-700 hover:text-primary-700 hover:underline dark:text-gray-300 dark:hover:text-primary-500">
                         {{ $breadcrumb->title }}
                     </x-link>
                 </li>

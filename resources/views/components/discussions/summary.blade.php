@@ -18,7 +18,7 @@
             </div>
         </div>
         <h2 class="text-xl font-semibold leading-7 text-gray-900 dark:text-white">
-            <x-link :href="route('discussions.show', $discussion)" class="hover:text-primary-600">
+            <x-link :href="route('discussions.show', $discussion)" class="hover:text-primary-700 dark:hover:text-primary-500">
                 {{ $discussion->title }}
             </x-link>
         </h2>

@@ -16,7 +16,7 @@
             <x-articles.sponsored :isSponsored="$article->isSponsored()" />
         </div>
         <div class="mt-3 group relative">
-            <h3 class="text-lg font-heading font-medium text-gray-900 group-hover:text-primary-600 dark:text-white lg:text-xl dark:group-hover:text-primary-500">
+            <h3 class="text-lg font-heading font-medium text-gray-900 group-hover:text-primary-700 dark:text-white lg:text-xl dark:group-hover:text-primary-500">
                 <x-link :href="route('articles.show', $article)">
                     <span class="absolute inset-0"></span>
                     {{ $article->title }}

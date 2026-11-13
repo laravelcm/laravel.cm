@@ -16,7 +16,7 @@
         <a
             href="{{ $ads['url'] }}"
             target="_blank"
-            class="text-sm font-medium text-primary-600 hover:text-primary-600-hover hover:underline"
+            class="text-sm font-medium text-primary-700 dark:text-primary-500 hover:text-primary-600-hover hover:underline"
         >
             {{ __('global.view_more') }}
         </a>

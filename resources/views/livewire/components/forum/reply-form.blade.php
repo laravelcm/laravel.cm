@@ -10,7 +10,7 @@
             <div class="mt-5 text-center">
                 <p class="text-sm leading-5 text-gray-500 dark:text-gray-400">
                     {{ __('pages/forum.prevent_text_one') }}
-                    <x-link :href="route('rules')" class="font-medium text-primary-600 hover:text-primary-500">
+                    <x-link :href="route('rules')" class="font-medium text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400">
                         {{ __('pages/forum.rules') }}
                     </x-link>
                     {{ __('pages/forum.prevent_text_two') }}

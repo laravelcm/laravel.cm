@@ -14,7 +14,7 @@
     {{ __('pages/account.activities.create_discussion') }}
     <x-link
         :href="route('discussions.show', $activity->subject)"
-        class="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-600"
+        class="font-medium text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-600"
     >
         {{ $activity->subject->title }}
     </x-link>

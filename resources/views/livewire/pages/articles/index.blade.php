@@ -161,7 +161,7 @@
                                         >
                                             <span class="absolute inset-0"></span>
                                             <span class="truncate flex-1">{{ $author->name }}</span>
-                                            <span class="inline-block text-xs font-mono uppercase font-medium text-primary-600 dark:text-primary-400">
+                                            <span class="inline-block text-xs font-mono uppercase font-medium text-primary-700 dark:text-primary-400">
                                             {{ $author->articles_count }}
                                         </span>
                                         </x-link>

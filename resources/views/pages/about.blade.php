@@ -2,7 +2,7 @@
     <x-container class="px-0 line-x">
         <header class="px-4 py-24 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:pt-32">
             <div class="sm:text-center md:mx-auto md:max-w-2xl lg:mx-0 lg:text-left">
-                <p class="text-sm font-medium text-primary-600 dark:text-primary-500 sm:text-base lg:text-lg">
+                <p class="text-sm font-medium text-primary-700 dark:text-primary-500 sm:text-base lg:text-lg">
                     {{ __('pages/about.title') }}
                 </p>
                 <h1 class="text-gray-900 dark:text-white mt-2 text-2xl font-extrabold font-heading tracking-tight sm:text-3xl xl:text-4xl">
@@ -51,7 +51,7 @@
         </section>
 
         <div class="px-4 mx-auto max-w-3xl py-8 sm:py-10 lg:max-w-none lg:py-12 xl:pb-20">
-            <p class="text-sm font-medium text-primary-600 sm:text-base">
+            <p class="text-sm font-medium text-primary-700 dark:text-primary-500 sm:text-base">
                 {{ __('pages/about.history') }}
             </p>
             <h2 class="mt-1 font-heading text-gray-900 dark:text-white text-2xl font-bold tracking-tight sm:text-3xl">
@@ -71,12 +71,12 @@
                             </li>
                             <li>
                                 {{ __('pages/about.list.two.title') }}
-                                <span class="font-medium text-primary-600 dark:text-primary-500">Kerawa Cameroun</span>
+                                <span class="font-medium text-primary-700 dark:text-primary-500">Kerawa Cameroun</span>
                                 {{ __('pages/about.list.two.description') }}
                             </li>
                             <li>
                                 {{ __('pages/about.list.three.title') }}
-                                <span class="font-medium text-primary-600 dark:text-primary-500">John's Corporation</span>
+                                <span class="font-medium text-primary-700 dark:text-primary-500">John's Corporation</span>
                                 {{ __('pages/about.list.three.description') }}
                             </li>
                             <li>

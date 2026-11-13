@@ -34,7 +34,7 @@
                         <div class="flex-1">
                             <div class="flex items-center gap-2">
                                 <div class="inline-flex rounded-md bg-primary-50 px-2.5 py-1 ring-1 ring-primary-100 dark:bg-primary-800/20 dark:ring-primary-800">
-                                    <span class="text-primary-600 text-xs">
+                                    <span class="text-primary-700 dark:text-primary-500 text-xs">
                                         {{ __('global.read_time', ['time' => $article->readTime()]) }}
                                     </span>
                                 </div>
@@ -160,7 +160,7 @@
                                     </h5>
                                     <div class="mt-3 flex flex-col space-y-1">
                                         <x-link
-                                            class="line-clamp-2 font-medium text-gray-700 dark:text-white hover:text-primary-600 dark:hover:text-primary-500"
+                                            class="line-clamp-2 font-medium text-gray-700 dark:text-white hover:text-primary-700 dark:hover:text-primary-500"
                                             :href="route('articles.show', $next)"
                                         >
                                             {{ $next->title }}
@@ -179,7 +179,7 @@
                                     </h5>
                                     <div class="mt-3 flex flex-col space-y-2">
                                         <x-link
-                                            class="line-clamp-2 font-medium text-gray-700 dark:text-white hover:text-primary-600 dark:hover:text-primary-500"
+                                            class="line-clamp-2 font-medium text-gray-700 dark:text-white hover:text-primary-700 dark:hover:text-primary-500"
                                             :href="route('articles.show', $previous)"
                                         >
                                             {{ $previous->title }}

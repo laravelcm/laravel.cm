@@ -120,11 +120,11 @@
             @guest
                 <p class="py-8 text-center text-gray-500 dark:text-gray-400 lg:py-12">
                     {{ __('global.need') }}
-                    <x-link :href="route('login')" class="text-primary-600 hover:text-primary-500 hover:underline">
+                    <x-link :href="route('login')" class="text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 hover:underline">
                         {{ __('pages/auth.login.page_title') }}
                     </x-link>
                     {{ __('global.or') }}
-                    <x-link :href="route('register')" class="text-primary-600 hover:text-primary-500 hover:underline">
+                    <x-link :href="route('register')" class="text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 hover:underline">
                         {{ __('pages/auth.register.page_title') }}
                     </x-link>
                     {{ __('pages/forum.collaborate_thread') }}

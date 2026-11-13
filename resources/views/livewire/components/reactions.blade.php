@@ -58,7 +58,7 @@
                                     alt="{{ __('global.reaction_names.'.$reactionSummary['name']) }}"
                                 />
                                 @if ($reactionSummary['count'] > 1)
-                                    <span class="absolute -top-1 -right-1 inline-flex items-center justify-center size-3 text-[8px] font-semibold text-white bg-primary-500 rounded-full">
+                                    <span class="absolute -top-1 -right-1 inline-flex items-center justify-center size-3 text-[8px] font-semibold text-white bg-primary-700 rounded-full">
                                         {{ $reactionSummary['count'] }}
                                     </span>
                                 @endif
@@ -66,7 +66,7 @@
                         @endforeach
                     </div>
 
-                    <span class="text-sm font-medium text-primary-500">
+                    <span class="text-sm font-medium text-primary-700 dark:text-primary-500">
                         {{ $model->reactions->count() }}
                     </span>
                 </div>

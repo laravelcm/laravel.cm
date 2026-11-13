@@ -146,7 +146,7 @@
                         <div class="px-4 py-6 bg-dotted flex flex-col justify-between lg:px-6 lg:row-span-3">
                             <x-articles.card :$article />
                             <div class="hidden mt-4 sm:block">
-                                <flux:link :href="route('articles.index')" class="inline-flex items-center gap-2 text-primary-600 dark:text-primary-500">
+                                <flux:link :href="route('articles.index')" class="inline-flex items-center gap-2 text-primary-700 dark:text-primary-500">
                                     {{ __('pages/home.view_posts') }}
                                     <x-heroicon-o-arrow-long-right class="size-5" aria-hidden="true" />
                                 </flux:link>
@@ -266,7 +266,7 @@
                             <div class="mt-2 flex flex-wrap items-center justify-end gap-4">
                                 <flux:link
                                     :href="route('discussions.index')"
-                                    class="group inline-flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 underline decoration-1 decoration-dotted"
+                                    class="group inline-flex items-center gap-2 text-sm text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 underline decoration-1 decoration-dotted"
                                     wire:navigate
                                 >
                                     {{ __('pages/home.discussions.show_all') }}
@@ -274,7 +274,7 @@
                                 </flux:link>
                                 <flux:link
                                     :href="route('forum.index')"
-                                    class="group inline-flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 underline decoration-1 decoration-dotted"
+                                    class="group inline-flex items-center gap-2 text-sm text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 underline decoration-1 decoration-dotted"
                                     wire:navigate
                                 >
                                     {{ __('pages/home.threads.show_all') }}
