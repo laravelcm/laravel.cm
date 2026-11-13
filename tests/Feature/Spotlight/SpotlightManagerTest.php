@@ -96,4 +96,10 @@ describe(SpotlightManager::class, function (): void {
         expect($goToHome['closesAfterExecute'])->toBeTrue()
             ->and($toggleTheme['closesAfterExecute'])->toBeFalse();
     });
+
+    it('keeps the registered commands when octane flushes the scoped instances', function (): void {
+        app()->forgetScopedInstances();
+
+        expect(resolve(SpotlightManager::class)->getCommandById('go-to-forum'))->not->toBeNull();
+    });
 });

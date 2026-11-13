@@ -41,7 +41,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(SpotlightManager::class);
+        $this->app->singleton(SpotlightManager::class);
         $this->app->singleton(TailwindMergeContract::class, fn (): TailwindMergeContract => TailwindMerge::factory()
             ->withConfiguration(config()->array('tailwind-merge', []))
             ->withCache(Cache::store('array'))
