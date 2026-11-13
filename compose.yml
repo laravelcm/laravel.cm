@@ -98,12 +98,17 @@ services:
         image: ghcr.io/laravelcm/laravel.cm:main
         pull_policy: always
         restart: always
+        security_opt:
+            - no-new-privileges:true
         command:
+            - "php"
             - "artisan"
             - "octane:frankenphp"
             - "--host=0.0.0.0"
             - "--port=8080"
             - "--max-requests=500"
+            - "--caddyfile=/etc/frankenphp/Caddyfile"
+        stop_grace_period: 30s
         extra_hosts:
             - "host.docker.internal:host-gateway"
         healthcheck:
@@ -122,15 +127,19 @@ services:
 
     schedule:
         image: ghcr.io/laravelcm/laravel.cm:main
+        pull_policy: always
         restart: always
-        command: ["artisan", "schedule:work"]
+        security_opt:
+            - no-new-privileges:true
+        command: ["php", "artisan", "schedule:work"]
         stop_signal: SIGTERM
         healthcheck:
             test: ["CMD", "healthcheck-schedule"]
             start_period: 10s
         environment:
             <<: *common-env
-            AUTORUN_ENABLED: "false"
+            AUTORUN_LARAVEL_MIGRATION: "false"
+            AUTORUN_LARAVEL_VIEW_CACHE: "false"
         volumes:
             - storage:/var/www/html/storage
             - sitemaps:/var/www/html/public/sitemaps
@@ -142,8 +151,11 @@ services:
 
     horizon:
         image: ghcr.io/laravelcm/laravel.cm:main
+        pull_policy: always
         restart: always
-        command: ["artisan", "horizon"]
+        security_opt:
+            - no-new-privileges:true
+        command: ["php", "artisan", "horizon"]
         stop_signal: SIGTERM
         stop_grace_period: 310s
         healthcheck:
@@ -151,7 +163,8 @@ services:
             start_period: 10s
         environment:
             <<: *common-env
-            AUTORUN_ENABLED: "false"
+            AUTORUN_LARAVEL_MIGRATION: "false"
+            AUTORUN_LARAVEL_VIEW_CACHE: "false"
         volumes:
             - storage:/var/www/html/storage
         networks:
@@ -162,8 +175,11 @@ services:
 
     reverb:
         image: ghcr.io/laravelcm/laravel.cm:main
+        pull_policy: always
         restart: always
-        command: ["artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+        security_opt:
+            - no-new-privileges:true
+        command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
         stop_signal: SIGTERM
         healthcheck:
             test: ["CMD", "curl", "-f", "http://localhost:8080/up"]
@@ -173,7 +189,8 @@ services:
             start_period: 10s
         environment:
             <<: *common-env
-            AUTORUN_ENABLED: "false"
+            AUTORUN_LARAVEL_MIGRATION: "false"
+            AUTORUN_LARAVEL_VIEW_CACHE: "false"
             REVERB_SERVER_HOST: "0.0.0.0"
             REVERB_SERVER_PORT: 8080
         volumes:

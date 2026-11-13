@@ -97,18 +97,14 @@
   "scripts": {
     "dev:install": [
       "composer install",
-      "docker compose up -d",
       "npm install --no-update-notifier",
       "npm run build"
     ],
-    "dev:uninstall": "docker compose down --rmi all --volumes --remove-orphans",
     "dev:run": [
       "Composer\\Config::disableProcessTimeout",
-      "docker compose up -d",
       "npx concurrently -c \"#505b92,#d32d21\" \"composer install\" \"npm install --no-update-notifier\" --names=composer,npm",
       "npx concurrently -c \"#fb7185,#fdba74,#22d3ee\" \"php artisan pail --timeout=0\" \"npm run dev\" \"php artisan reverb:start --host=0.0.0.0 --port=8080\" --names=logs,vite,reverb"
     ],
-    "dev:stop": "docker compose down",
     "post-autoload-dump": [
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi",
