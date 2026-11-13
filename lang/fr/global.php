@@ -63,6 +63,7 @@ return [
     'open_navigation' => 'Ouvrir le menu',
     'skip_to_content' => 'Aller au contenu',
     'close_navigation' => 'Fermer le menu',
+    'close_panel' => 'Fermer le panneau',
     'view_notifications' => 'Voir les notifications',
     'reset' => 'Réinitialiser',
     'answers' => 'réponses',

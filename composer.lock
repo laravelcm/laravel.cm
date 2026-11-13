@@ -7539,16 +7539,16 @@
         },
         {
             "name": "mckenziearts/livewire-markdown-editor",
-            "version": "v1.3",
+            "version": "v1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mckenziearts/livewire-markdown-editor.git",
-                "reference": "1e60eaa5781e89704e112425f832774be85cd71f"
+                "reference": "ad55eed679712ef01c048dc15f30714fd2588891"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mckenziearts/livewire-markdown-editor/zipball/1e60eaa5781e89704e112425f832774be85cd71f",
-                "reference": "1e60eaa5781e89704e112425f832774be85cd71f",
+                "url": "https://api.github.com/repos/mckenziearts/livewire-markdown-editor/zipball/ad55eed679712ef01c048dc15f30714fd2588891",
+                "reference": "ad55eed679712ef01c048dc15f30714fd2588891",
                 "shasum": ""
             },
             "require": {
@@ -7601,7 +7601,7 @@
             ],
             "support": {
                 "issues": "https://github.com/mckenziearts/livewire-markdown-editor/issues",
-                "source": "https://github.com/mckenziearts/livewire-markdown-editor/tree/v1.3"
+                "source": "https://github.com/mckenziearts/livewire-markdown-editor/tree/v1.4"
             },
             "funding": [
                 {
@@ -7613,8 +7613,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-24T07:57:41+00:00",
-            "published-time": "2026-04-24T08:03:00+00:00"
+            "time": "2026-11-13T10:51:00+00:00",
+            "published-time": "2026-11-13T10:55:15+00:00"
         },
         {
             "name": "monolog/monolog",

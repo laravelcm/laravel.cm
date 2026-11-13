@@ -32,7 +32,7 @@
                             x-on:click="{{ $scrollIntoViewJsSnippet }}"
                             wire:loading.attr="disabled"
                             dusk="previousPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}.before"
-                            class="focus:shadow-outline-green relative inline-flex items-center rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium leading-5 text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 dark:text-gray-400 focus:border-green-300 focus:outline-hidden active:bg-skin-footer"
+                            class="active:bg-skin-footer relative inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm/5 font-medium text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 focus:border-green-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-gray-800 dark:text-gray-400"
                         >
                             {!! __('pagination.previous') !!}
                         </{{ $pageLinkTag }}>
@@ -47,7 +47,7 @@
                             x-on:click="{{ $scrollIntoViewJsSnippet }}"
                             wire:loading.attr="disabled"
                             dusk="nextPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}.before"
-                            class="focus:shadow-outline-green relative ml-3 inline-flex items-center rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium leading-5 text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 dark:text-gray-400 focus:border-green-300 focus:outline-hidden active:bg-skin-footer"
+                            class="active:bg-skin-footer relative ml-3 inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm/5 font-medium text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 focus:border-green-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-gray-800 dark:text-gray-400"
                         >
                             {!! __('pagination.next') !!}
                         </{{ $pageLinkTag }}>
@@ -79,7 +79,7 @@
                         <span>
                             {{-- Previous Page Link --}}
                             @if ($paginator->onFirstPage())
-                                <span aria-disabled="true" aria-label="{{ __('pagination.previous') }}">
+                                <span aria-disabled="true" aria-label="{!! __('pagination.previous') !!}">
                                     <span
                                         class="relative inline-flex cursor-default items-center rounded-l-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-2 py-2 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400"
                                         aria-hidden="true"
@@ -100,8 +100,8 @@
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}"
                                     dusk="previousPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}.after"
                                     rel="prev"
-                                    class="focus:shadow-outline-green relative inline-flex items-center rounded-l-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-2 py-2 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400 transition duration-150 ease-in-out hover:text-gray-400 dark:text-gray-500 focus:z-10 focus:border-green-300 focus:outline-hidden active:bg-skin-footer active:text-gray-500 dark:text-gray-400"
-                                    aria-label="{{ __('pagination.previous') }}"
+                                    class="active:bg-skin-footer relative inline-flex items-center rounded-l-lg border border-gray-200 bg-white p-2 text-sm/5 font-medium text-gray-500 transition duration-150 ease-in-out hover:text-gray-400 focus:z-10 focus:border-green-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 active:text-gray-500 dark:border-white/10 dark:bg-gray-800 dark:text-gray-500"
+                                    aria-label="{!! __('pagination.previous') !!}"
                                 >
                                     <svg class="size-5" fill="currentColor" viewBox="0 0 20 20">
                                         <path
@@ -144,7 +144,7 @@
                                                 @if ($hasPageUrls) href="{{ url($url) }}" @else type="button" @endif
                                                 wire:click.prevent="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')"
                                                 x-on:click="{{ $scrollIntoViewJsSnippet }}"
-                                                class="focus:shadow-outline-green relative -ml-px inline-flex items-center border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium leading-5 text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 dark:text-gray-400 focus:z-10 focus:border-green-300 focus:outline-hidden active:bg-skin-footer"
+                                                class="active:bg-skin-footer relative -ml-px inline-flex items-center border border-gray-200 bg-white px-4 py-2 text-sm/5 font-medium text-gray-700 transition duration-150 ease-in-out hover:text-gray-500 focus:z-10 focus:border-green-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-gray-800 dark:text-gray-400"
                                                 aria-label="{{ __('pagination.go_to_page', ['page' => $page]) }}"
                                             >
                                                 {{ $page }}
@@ -164,8 +164,8 @@
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}"
                                     dusk="nextPage{{ $paginator->getPageName() == 'page' ? '' : '.' . $paginator->getPageName() }}.after"
                                     rel="next"
-                                    class="focus:shadow-outline-green relative -ml-px inline-flex items-center rounded-r-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-2 py-2 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400 transition duration-150 ease-in-out hover:text-gray-400 dark:text-gray-500 focus:z-10 focus:border-green-300 focus:outline-hidden active:bg-skin-footer active:text-gray-500 dark:text-gray-400"
-                                    aria-label="{{ __('pagination.next') }}"
+                                    class="active:bg-skin-footer relative -ml-px inline-flex items-center rounded-r-lg border border-gray-200 bg-white p-2 text-sm/5 font-medium text-gray-500 transition duration-150 ease-in-out hover:text-gray-400 focus:z-10 focus:border-green-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 active:text-gray-500 dark:border-white/10 dark:bg-gray-800 dark:text-gray-500"
+                                    aria-label="{!! __('pagination.next') !!}"
                                 >
                                     <svg class="size-5" fill="currentColor" viewBox="0 0 20 20">
                                         <path
@@ -176,7 +176,7 @@
                                     </svg>
                                 </{{ $pageLinkTag }}>
                             @else
-                                <span aria-disabled="true" aria-label="{{ __('pagination.next') }}">
+                                <span aria-disabled="true" aria-label="{!! __('pagination.next') !!}">
                                     <span
                                         class="relative -ml-px inline-flex cursor-default items-center rounded-r-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 px-2 py-2 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400"
                                         aria-hidden="true"

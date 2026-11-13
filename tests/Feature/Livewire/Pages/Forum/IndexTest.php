@@ -27,7 +27,7 @@ describe(Index::class, function (): void {
 
         Livewire::test(Index::class)
             ->assertViewHas('threads', fn ($threads): bool => count($threads) === 20)
-            ->assertSee(__('pagination.next'))
+            ->assertSeeHtml(__('pagination.next'))
             ->assertOk();
     });
     it('filters threads by the selected channel and keeps it in the url', function (): void {
