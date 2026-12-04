@@ -21,7 +21,7 @@ return [
             'url' => 'https://laravelshopper.dev?utm_source=laravel.cm&amp;utm_medium=sidebar-widget',
             'image' => 'shopper',
             'alt' => 'Laravel Shopper',
-            'description' => 'Créez votre boutique en ligne aujourd\'hui avec Laravel Shopper.',
+            'description' => "Créez votre boutique en ligne aujourd'hui avec Laravel Shopper.",
         ],
     ],
 
@@ -82,7 +82,7 @@ return [
     | News Digest
     |--------------------------------------------------------------------------
     |
-    | Default RSS/Atom sources crawled by the AI news digest command.
+    | Default RSS/Atom sources crawled by the weekly AI news digest job.
     | Admins can override these from the cpanel before each generation.
     |
     */

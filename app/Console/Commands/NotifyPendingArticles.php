@@ -6,11 +6,13 @@ namespace App\Console\Commands;
 
 use App\Models\Article;
 use App\Notifications\PendingArticlesNotification;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Notifications\AnonymousNotifiable;
 
-#[\Illuminate\Console\Attributes\Description('Send a Telegram notification for articles that are submitted but neither approved nor declined')]
-#[\Illuminate\Console\Attributes\Signature('lcm:notify-pending-articles')]
+#[Description('Send a Telegram notification for articles that are submitted but neither approved nor declined')]
+#[Signature('lcm:notify-pending-articles')]
 final class NotifyPendingArticles extends Command
 {
     public function handle(AnonymousNotifiable $notifiable): void

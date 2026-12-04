@@ -6,6 +6,8 @@ window.SpotlightComponent = (config) => {
     input: "",
     selected: 0,
     commands: config.commands,
+    messages: config.messages,
+    _opener: null,
     commandSearch: null,
     _sortedCommandsList: [],
     _visibleIds: [],
@@ -60,6 +62,8 @@ window.SpotlightComponent = (config) => {
 
       this.$watch("isOpen", (value) => {
         if (!value) {
+          this._opener?.focus();
+          this._opener = null;
           setTimeout(() => {
             this.input = "";
             this.selected = 0;
@@ -79,8 +83,35 @@ window.SpotlightComponent = (config) => {
         return;
       }
       this.input = "";
+      this._opener = document.activeElement;
       this.isOpen = true;
       setTimeout(() => this.$refs.input.focus(), 100);
+    },
+
+    resultsCount() {
+      return this.isInDependencyMode
+        ? this.dependencyQueryResults.length
+        : this._visibleIds.length;
+    },
+
+    resultsAnnouncement() {
+      if (!this.isOpen) return "";
+      const count = this.resultsCount();
+      if (count === 0) {
+        return this.isInDependencyMode && this.input.length < 2
+          ? ""
+          : this.messages.none;
+      }
+      return count === 1
+        ? this.messages.one
+        : this.messages.many.replace(":count", count);
+    },
+
+    activeDescendant() {
+      if (this.resultsCount() === 0) return null;
+      return this.isInDependencyMode
+        ? `spotlight-dependency-${this.selected}`
+        : `spotlight-option-${this._visibleIds[this.selected]}`;
     },
 
     get isInDependencyMode() {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\SocialAccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,12 +19,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ?string $avatar
  * @property-read User $user
  */
+#[Unguarded]
 final class SocialAccount extends Model
 {
     /** @use HasFactory<SocialAccountFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return BelongsTo<User, $this>

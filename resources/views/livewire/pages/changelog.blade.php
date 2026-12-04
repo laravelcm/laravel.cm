@@ -3,7 +3,7 @@
         <header class="px-4 py-20 lg:py-28">
             <div class="flex items-center gap-3">
                 <span class="inline-flex size-2 rounded-full bg-primary-500"></span>
-                <span class="font-mono text-xs uppercase tracking-widest text-primary-600 dark:text-primary-400">
+                <span class="font-mono text-xs uppercase tracking-widest text-primary-700 dark:text-primary-400">
                     {{ __('pages/changelog.title') }}
                 </span>
             </div>
@@ -50,7 +50,7 @@
                                     {{ $release->name }}
                                 </h2>
 
-                                <div class="prose prose-emerald mt-8 dark:prose-invert prose-headings:font-heading prose-headings:scroll-mt-28 prose-h2:text-xl prose-h3:text-lg prose-a:text-primary-600 dark:prose-a:text-primary-400">
+                                <div class="prose prose-emerald mt-8 dark:prose-invert prose-headings:font-heading prose-headings:scroll-mt-28 prose-h2:text-xl prose-h3:text-lg prose-a:text-primary-700 dark:prose-a:text-primary-400">
                                     {!! $this->renderBody($release->body) !!}
                                 </div>
 

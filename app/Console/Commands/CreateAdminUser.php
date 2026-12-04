@@ -5,36 +5,48 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\User;
-use Exception;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 
-#[\Illuminate\Console\Attributes\Description('Create user with admin role and all permissions.')]
-#[\Illuminate\Console\Attributes\Signature('lcm:admin')]
+use function Laravel\Prompts\error;
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\intro;
+use function Laravel\Prompts\outro;
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
+
+#[Description('Create user with admin role and all permissions.')]
+#[Signature('lcm:admin')]
 final class CreateAdminUser extends Command
 {
-    public function handle(): void
+    public function handle(): int
     {
-        $this->info('Create Admin User.');
-        $this->createUser();
-        $this->info('User created successfully.');
-    }
+        intro('Create Admin User.');
 
-    protected function createUser(): void
-    {
-        $email = $this->ask('Email Address', 'admin@laravel.cm');
-        $name = $this->ask('Name', 'Laravel Cameroun');
-        $username = $this->ask('Username', 'admin');
-        $password = $this->secret('Password');
-        $confirmPassword = $this->secret('Confirm Password');
-
-        // Passwords don't match
-        if ($password !== $confirmPassword) {
-            $this->info("Passwords don't match");
+        if (! $this->createUser()) {
+            return self::FAILURE;
         }
 
-        $this->info('Creating admin account...');
+        outro('User created successfully.');
+
+        return self::SUCCESS;
+    }
+
+    protected function createUser(): bool
+    {
+        $email = text(label: 'Email Address', default: 'admin@laravel.cm', required: true);
+        $name = text(label: 'Name', default: 'Laravel Cameroun', required: true);
+        $username = text(label: 'Username', default: 'admin', required: true);
+        $password = password(label: 'Password', required: true);
+        password(
+            label: 'Confirm Password',
+            required: true,
+            validate: fn (string $confirmPassword): ?string => $confirmPassword !== $password ? "Passwords don't match" : null,
+        );
+
+        info('Creating admin account...');
 
         $userData = [
             'email' => $email,
@@ -44,13 +56,14 @@ final class CreateAdminUser extends Command
             'email_verified_at' => now()->toDateTimeString(),
         ];
 
-        try {
-            /** @var User $user */
-            $user = User::query()->create($userData);
+        if (User::query()->where('email', $email)->orWhere('username', $username)->exists()) {
+            error('A user with this email or username already exists.');
 
-            $user->assignRole('admin');
-        } catch (Exception|QueryException $e) {
-            $this->error($e->getMessage());
+            return false;
         }
+
+        User::query()->create($userData)->assignRole('admin');
+
+        return true;
     }
 }

@@ -19,6 +19,10 @@ parameters:
 
     tmpDir: /tmp/phpstan
 
+    configDirectories:
+        - config
+        - app-modules/*/config
+
     excludePaths:
         - app-modules/*/tests/*
         - tests

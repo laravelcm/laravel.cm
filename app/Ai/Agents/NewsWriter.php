@@ -8,6 +8,9 @@ use App\Ai\Tools\FetchRssFeed;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Responses\StreamableAgentResponse;
+use Laravel\Ai\Streaming\Events\TextDelta;
+use Laravel\Ai\Streaming\Events\ToolResult;
 
 final class NewsWriter implements Agent, HasTools
 {
@@ -26,12 +29,34 @@ final class NewsWriter implements Agent, HasTools
 
         if (is_array($decoded) && isset($decoded['articles']) && is_array($decoded['articles']) && filled($decoded['articles'])) {
             /** @var list<array{title: string, body: string, tags?: list<string>}> $articles */
-            $articles = $decoded['articles'];
+            $articles = array_values(array_filter(
+                $decoded['articles'],
+                fn (mixed $article): bool => is_array($article) && is_string($article['title'] ?? null) && is_string($article['body'] ?? null),
+            ));
 
             return $articles;
         }
 
         return [];
+    }
+
+    /**
+     * @param  callable(string $url, bool $successful): void  $onSourceFetched
+     */
+    public static function readStream(StreamableAgentResponse $stream, callable $onSourceFetched): string
+    {
+        $responseText = '';
+
+        foreach ($stream as $event) {
+            if ($event instanceof ToolResult) {
+                $url = $event->toolResult->arguments['url'] ?? null;
+                $onSourceFetched(is_string($url) ? $url : 'unknown', $event->successful);
+            } elseif ($event instanceof TextDelta) {
+                $responseText .= $event->delta;
+            }
+        }
+
+        return $responseText;
     }
 
     /**
@@ -55,9 +80,6 @@ final class NewsWriter implements Agent, HasTools
         PROMPT;
     }
 
-    /**
-     * Get the instructions that the agent should follow.
-     */
     public function instructions(): string
     {
         return <<<'PROMPT'

@@ -84,6 +84,29 @@ describe('sentinel:notify', function (): void {
         Notification::assertSentToTimes($article1->user, ContentIssuesDetectedNotification::class, 1);
     });
 
+    it('skips an issue whose content was deleted and still notifies the other authors', function (): void {
+        Notification::fake();
+
+        $article = Article::factory()->approved()->create();
+
+        ContentIssue::factory()->create([
+            'issueable_id' => $article->id,
+            'issueable_type' => $article->getMorphClass(),
+        ]);
+
+        $orphan = ContentIssue::factory()->create([
+            'issueable_id' => $article->id + 1000,
+            'issueable_type' => $article->getMorphClass(),
+        ]);
+
+        $this->artisan('sentinel:notify')
+            ->assertSuccessful();
+
+        Notification::assertSentTo($article->user, ContentIssuesDetectedNotification::class);
+
+        expect($orphan->refresh()->status)->toBe(IssueStatus::Detected);
+    });
+
     it('does nothing when no issues exist', function (): void {
         Notification::fake();
 

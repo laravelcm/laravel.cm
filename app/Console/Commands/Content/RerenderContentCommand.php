@@ -10,11 +10,17 @@ use App\Models\Article;
 use App\Models\Discussion;
 use App\Models\Reply;
 use App\Models\Thread;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Console\Attributes\Description('Rerender body_html for all markdown content (passes each record through the sanitizer).')]
-#[\Illuminate\Console\Attributes\Signature('content:rerender
+use function Laravel\Prompts\error;
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\progress;
+
+#[Description('Rerender body_html for all markdown content (passes each record through the sanitizer).')]
+#[Signature('content:rerender
         {--model= : Only rerender a specific model (article|thread|discussion|reply)}
         {--sync : Run the renderer synchronously instead of dispatching to the queue}
         {--limit= : Limit the number of records to rerender}')]
@@ -41,7 +47,7 @@ final class RerenderContentCommand extends Command
             : array_values(self::MODELS);
 
         if ($models === []) {
-            $this->error('Invalid --model value. Use: '.implode('|', array_keys(self::MODELS)));
+            error('Invalid --model value. Use: '.implode('|', array_keys(self::MODELS)));
 
             return self::INVALID;
         }
@@ -66,9 +72,13 @@ final class RerenderContentCommand extends Command
 
         $total = (clone $query)->count();
 
-        $this->info(sprintf('Rerendering %d records of %s', $total, class_basename($class)));
+        info(sprintf('Rerendering %d records of %s', $total, class_basename($class)));
 
-        $bar = $this->output->createProgressBar($total);
+        if ($total === 0) {
+            return;
+        }
+
+        $bar = progress(label: class_basename($class), steps: $total);
         $bar->start();
 
         $renderer = resolve(MarkdownRenderer::class);
@@ -76,7 +86,7 @@ final class RerenderContentCommand extends Command
         $query->chunkById(200, function ($records) use ($sync, $bar, $renderer): void {
             foreach ($records as $record) {
                 if ($sync) {
-                    (new RenderMarkdownJob($record))->handle($renderer);
+                    new RenderMarkdownJob($record)->handle($renderer);
                 } else {
                     dispatch(new RenderMarkdownJob($record));
                 }
@@ -86,6 +96,5 @@ final class RerenderContentCommand extends Command
         });
 
         $bar->finish();
-        $this->newLine();
     }
 }

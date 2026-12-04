@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'title' => 'Palette de commandes',
     'placeholder' => 'Recherche...',
 
     'groups' => [
@@ -16,6 +17,8 @@ return [
     ],
 
     'no_results' => 'Aucun résultat trouvé',
+    'results_one' => '1 résultat',
+    'results_many' => ':count résultats',
     'close' => 'Fermer',
     'back' => 'Retour',
     'select' => 'Sélectionner',

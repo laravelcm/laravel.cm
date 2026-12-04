@@ -29,7 +29,7 @@
     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
         {{ $repository->description }}
     </p>
-    <p class="mt-6 flex text-sm text-gray-400 transition group-hover:text-primary-500 dark:text-gray-200">
+    <p class="mt-6 flex text-sm text-gray-500 transition group-hover:text-primary-700 dark:group-hover:text-primary-500 dark:text-gray-200">
         <x-untitledui-link class="size-5" aria-hidden="true" />
         <span class="ml-2">github.com</span>
     </p>

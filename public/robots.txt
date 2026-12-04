@@ -1,7 +1,6 @@
 User-agent: *
 
 # Pages privées utilisateurs
-Disallow: /@*
 Disallow: /account
 Disallow: /account/*
 Disallow: /dashboard

@@ -23,6 +23,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -33,12 +34,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 use Laravel\Socialite\Contracts\User as SocialUser;
 use Laravelcm\Gamify\Traits\Gamify;
 use Laravelcm\Subscriptions\Traits\HasPlanSubscriptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -70,6 +73,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Collection<int, Discussion> $discussions
  * @property-read Collection<int, Subscribe> $subscriptions
  * @property-read Collection<int, SocialAccount> $providers
+ * @property-read Collection<int, Role> $roles
+ * @property-read int $solutions_count
  */
 #[ObservedBy(UserObserver::class)]
 #[Hidden([
@@ -80,6 +85,7 @@ use Spatie\Permission\Traits\HasRoles;
     'last_active_at',
 ])]
 #[UsePolicy(UserPolicy::class)]
+#[Unguarded]
 final class User extends Authenticatable implements FilamentUser, HasAvatar, HasCachedMediaInterface, HasMedia, HasName, MustVerifyEmail
 {
     use Gamify;
@@ -97,8 +103,6 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
     use Notifiable;
     use Reacts;
     use Searchable;
-
-    protected $guarded = [];
 
     public static function findByEmailAddress(string $emailAddress): ?self
     {
@@ -123,6 +127,12 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
             ]);
 
             $user->assignRole($role);
+        } elseif ($user->email_verified_at === null) {
+            $user->forceFill([
+                'password' => null,
+                'remember_token' => Str::random(60),
+                'email_verified_at' => now(),
+            ])->save();
         }
 
         return $user;
@@ -179,7 +189,7 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if (str_ends_with($this->email, '@laravel.cm') && $this->isModerator()) {
+        if (str_ends_with($this->email, '@laravel.cm') && $this->hasVerifiedEmail() && $this->isModerator()) {
             return true;
         }
 
@@ -222,8 +232,6 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
 
     public function deleteThreads(): void
     {
-        // We need to explicitly iterate over the threads and delete them
-        // separately because all related models need to be deleted.
         foreach ($this->threads as $thread) {
             $thread->delete();
         }
@@ -231,8 +239,6 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
 
     public function deleteReplies(): void
     {
-        // We need to explicitly iterate over the replies and delete them
-        // separately because all related models need to be deleted.
         foreach ($this->replyAble->all() as $reply) {
             $reply->delete();
         }
@@ -414,11 +420,11 @@ final class User extends Authenticatable implements FilamentUser, HasAvatar, Has
 
     protected function rolesLabel(): Attribute
     {
-        $roles = $this->getRoleNames()->toArray();
+        $roles = $this->roles->map(fn (Role $role): string => ucwords($role->name))->all();
 
         return Attribute::get(
             fn (): string => count($roles) > 0
-                ? implode(', ', array_map(fn ($item): string => ucwords($item), $roles))
+                ? implode(', ', $roles)
                 : 'N/A'
         );
     }

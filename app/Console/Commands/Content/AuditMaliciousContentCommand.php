@@ -11,26 +11,22 @@ use App\Models\Discussion;
 use App\Models\Reply;
 use App\Models\Thread;
 use App\Models\User;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Audit permanent : détecte tout contenu pollué par un lien vers un fichier
- * dangereux hébergé sur le bucket S3 (ex: .html, .php, .svg avec script, etc).
- *
- * Utilisation standard :
- *   php artisan content:audit-malicious
- *
- * Pendant un incident, si tu as identifié des filenames précis (comme ceux
- * du webshell du 2026-01-09 : 1iuZviz0Bxpb3F9ZdyYmXuCobSO9XHax1AQbP8Xf et
- * 72F15MzGP8TgCTT89TLZnxeO70aSfb2c8iDUErLv), passe-les via --filenames :
- *   php artisan content:audit-malicious --filenames=1iuZviz0Bxpb...,72F15MzGP8...
- */
-#[\Illuminate\Console\Attributes\Description('Scanne articles/threads/discussions/replies pour liens malveillants vers S3 et liste les users attaquants')]
-#[\Illuminate\Console\Attributes\Signature('content:audit-malicious
+use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\note;
+use function Laravel\Prompts\table;
+use function Laravel\Prompts\warning;
+
+#[Description('Scanne articles/threads/discussions/replies pour liens malveillants vers S3 et liste les users attaquants')]
+#[Signature('content:audit-malicious
         {--fix : Nettoie les liens malveillants dans le body (destructif, en transaction)}
         {--ban : Bannit automatiquement les users auteurs de contenu malveillant}
         {--extensions= : Liste CSV des extensions à flagger (override la liste par défaut)}
@@ -39,8 +35,6 @@ use Illuminate\Support\Facades\DB;
 final class AuditMaliciousContentCommand extends Command
 {
     /**
-     * Extensions considérées comme dangereuses si trouvées dans un lien S3.
-     *
      * @var array<int, string>
      */
     private const array DEFAULT_DANGEROUS_EXTENSIONS = [
@@ -68,28 +62,25 @@ final class AuditMaliciousContentCommand extends Command
         $fix = (bool) $this->option('fix');
         $ban = (bool) $this->option('ban');
 
-        $this->info('🔍 Audit du contenu malveillant — '.now()->toDateTimeString());
+        info('🔍 Audit du contenu malveillant — '.now()->toDateTimeString());
         $this->displayAuditConfig();
-        $this->newLine();
 
         $counts = $this->countPolluted();
 
         if (array_sum($counts) === 0) {
-            $this->info('✅ Aucun contenu malveillant détecté dans la base.');
+            info('✅ Aucun contenu malveillant détecté dans la base.');
 
             return self::SUCCESS;
         }
 
         $this->renderCountsTable($counts);
-        $this->newLine();
 
         $attackers = $this->identifyAttackers();
 
         $this->renderAttackersTable($attackers);
-        $this->newLine();
 
         if (! $fix && ! $ban) {
-            $this->warn('ℹ️  Mode analyse uniquement (dry-run). Relance avec --fix et/ou --ban pour agir.');
+            warning('ℹ️  Mode analyse uniquement (dry-run). Relance avec --fix et/ou --ban pour agir.');
 
             return self::SUCCESS;
         }
@@ -105,9 +96,6 @@ final class AuditMaliciousContentCommand extends Command
         return self::SUCCESS;
     }
 
-    /**
-     * Construit le regex de détection (extensions dangereuses + filenames custom).
-     */
     private function suspiciousPattern(): string
     {
         $domain = preg_quote((string) $this->option('domain'), '/');
@@ -124,9 +112,6 @@ final class AuditMaliciousContentCommand extends Command
         return $pattern;
     }
 
-    /**
-     * Construit le regex de cleanup (retire les markdown links malveillants).
-     */
     private function cleanupPattern(): string
     {
         return '!?\[[^\]]*\]\(https?://[^)]*('.$this->suspiciousPattern().')[^)]*\)';
@@ -165,23 +150,16 @@ final class AuditMaliciousContentCommand extends Command
         $extensions = $this->resolveExtensions();
         $filenames = $this->resolveFilenames();
 
-        $this->line(sprintf(
-            ' - Domaine surveillé : <info>%s</info>',
-            (string) $this->option('domain'),
-        ));
-        $this->line(sprintf(
-            ' - Extensions flaggées (%d) : <info>%s</info>',
-            count($extensions),
-            implode(', ', $extensions),
-        ));
+        $lines = [
+            sprintf(' - Domaine surveillé : <info>%s</info>', (string) $this->option('domain')),
+            sprintf(' - Extensions flaggées (%d) : <info>%s</info>', count($extensions), implode(', ', $extensions)),
+        ];
 
         if ($filenames !== []) {
-            $this->line(sprintf(
-                ' - Filenames spécifiques (%d) : <info>%s</info>',
-                count($filenames),
-                implode(', ', $filenames),
-            ));
+            $lines[] = sprintf(' - Filenames spécifiques (%d) : <info>%s</info>', count($filenames), implode(', ', $filenames));
         }
+
+        note(implode(PHP_EOL, $lines));
     }
 
     /**
@@ -203,11 +181,9 @@ final class AuditMaliciousContentCommand extends Command
      */
     private function identifyAttackers(): Collection
     {
-        /** @var Collection<int, int> $userIds */
         $userIds = collect();
 
         foreach (self::MODELS as $class) {
-            /** @var Collection<int, int> $ids */
             $ids = $this->scopedQuery($class)->pluck('user_id')->filter();
             $userIds = $userIds->merge($ids);
         }
@@ -251,13 +227,13 @@ final class AuditMaliciousContentCommand extends Command
 
     private function cleanupContent(): void
     {
-        if (! $this->confirm('⚠️  Confirmer le nettoyage destructif des liens malveillants dans le body ?', default: false)) {
-            $this->warn('Nettoyage annulé.');
+        if (! confirm(label: '⚠️  Confirmer le nettoyage destructif des liens malveillants dans le body ?', default: false)) {
+            warning('Nettoyage annulé.');
 
             return;
         }
 
-        $this->info('🧹 Nettoyage en transaction...');
+        info('🧹 Nettoyage en transaction...');
 
         $detectionPattern = $this->suspiciousPattern();
         $cleanupPattern = $this->cleanupPattern();
@@ -271,11 +247,11 @@ final class AuditMaliciousContentCommand extends Command
                     [$cleanupPattern, $detectionPattern],
                 );
 
-                $this->line(sprintf(' - %s: %d lignes mises à jour', class_basename($class), $affected));
+                note(sprintf(' - %s: %d lignes mises à jour', class_basename($class), $affected));
             }
         });
 
-        $this->info('✅ Nettoyage effectué. Relancez `php artisan content:rerender` pour régénérer le body_html.');
+        info('✅ Nettoyage effectué. Relancez `php artisan content:rerender` pour régénérer le body_html.');
     }
 
     /**
@@ -287,8 +263,8 @@ final class AuditMaliciousContentCommand extends Command
             return;
         }
 
-        if (! $this->confirm(sprintf('⚠️  Confirmer le bannissement de %d user(s) ?', $attackers->count()), default: false)) {
-            $this->warn('Bannissement annulé.');
+        if (! confirm(label: sprintf('⚠️  Confirmer le bannissement de %d user(s) ?', $attackers->count()), default: false)) {
+            warning('Bannissement annulé.');
 
             return;
         }
@@ -297,7 +273,6 @@ final class AuditMaliciousContentCommand extends Command
         $skipped = 0;
 
         foreach ($attackers as $attacker) {
-            /** @var User|null $user */
             $user = User::query()->find($attacker->id);
 
             if (! $user instanceof User) {
@@ -305,17 +280,17 @@ final class AuditMaliciousContentCommand extends Command
             }
 
             if ($user->banned_at !== null) {
-                $this->line(sprintf(' - @%s déjà banni, skip', $user->username));
+                note(sprintf(' - @%s déjà banni, skip', $user->username));
                 $skipped++;
 
                 continue;
             }
 
             $banner->execute($user, self::BAN_REASON);
-            $this->line(sprintf(' - @%s banni (user_id=%d)', $user->username, $user->id));
+            note(sprintf(' - @%s banni (user_id=%d)', $user->username, $user->id));
         }
 
-        $this->info(sprintf('✅ %d user(s) banni(s), %d déjà banni(s).', $attackers->count() - $skipped, $skipped));
+        info(sprintf('✅ %d user(s) banni(s), %d déjà banni(s).', $attackers->count() - $skipped, $skipped));
     }
 
     /**
@@ -332,12 +307,12 @@ final class AuditMaliciousContentCommand extends Command
      */
     private function renderCountsTable(array $counts): void
     {
-        $this->info('📊 Contenus pollués par table :');
+        info('📊 Contenus pollués par table :');
 
-        $this->table(
+        table(
             headers: ['Table', 'Contenus pollués'],
             rows: collect($counts)
-                ->map(fn (int $count, string $table): array => [$table, $count])
+                ->map(fn (int $count, string $table): array => [$table, (string) $count])
                 ->values()
                 ->all(),
         );
@@ -352,16 +327,16 @@ final class AuditMaliciousContentCommand extends Command
             return;
         }
 
-        $this->info(sprintf('🎯 %d user(s) identifié(s) comme auteurs :', $attackers->count()));
+        info(sprintf('🎯 %d user(s) identifié(s) comme auteurs :', $attackers->count()));
 
-        $this->table(
+        table(
             headers: ['ID', 'Username', 'Email', 'Banni', '# pollués', 'Tables'],
             rows: $attackers->map(fn (AttackerReport $a): array => [
-                $a->id,
+                (string) $a->id,
                 '@'.$a->username,
                 $a->email,
                 $a->bannedAt ?? '-',
-                $a->pollutedCount,
+                (string) $a->pollutedCount,
                 $a->tables,
             ])->all(),
         );

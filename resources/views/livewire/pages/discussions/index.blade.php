@@ -1,6 +1,8 @@
 <x-container class="px-0 lg:line-x">
     <div class="relative pt-20 pb-16 lg:pt-28 lg:grid lg:grid-cols-7">
         <div class="lg:col-span-5 space-y-10">
+            <h1 class="sr-only">{{ __('pages/discussion.title') }}</h1>
+
             <div class="flex flex-col bg-white sticky z-10 dark:bg-gray-950/75 border-y border-l border-line gap-4 sm:flex-row sm:items-stretch sm:justify-between sm:gap-10" style="top: calc(4rem + var(--banner-height))">
                 <x-scrollable-content class="sm:w-2/3 border-r border-line">
                     <nav class="flex items-center space-x-3">
@@ -12,7 +14,7 @@
                                 @endif
                                 @class([
                                     'whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium',
-                                    'border-primary-500 text-primary-600 dark:text-primary-500 current' => $tag->slug === $currentTag,
+                                    'border-primary-500 text-primary-700 dark:text-primary-500 current' => $tag->slug === $currentTag,
                                     'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-700 hover:text-gray-700 dark:hover:text-gray-300' => $tag->slug !== $currentTag,
                                 ])
                                 wire:click="toggleTag('{{ $tag->slug }}')"
@@ -29,7 +31,7 @@
                     </span>
 
                     <el-dropdown class="inline-block">
-                        <button class="flex items-center rounded-full p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <button aria-label="{{ __('pages/discussion.sort_by') }}" class="flex items-center rounded-full p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
                             <x-untitledui-filter-funnel class="size-5" stroke-width="1.5" aria-hidden="true" />
                         </button>
 
@@ -52,7 +54,7 @@
 
                     @can('create', App\Models\Discussion::class)
                         <flux:button
-                            onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
+                            x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.discussion-form' })"
                             class="border-0"
                             variant="primary"
                         >

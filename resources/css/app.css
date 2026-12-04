@@ -62,8 +62,8 @@
 
 @theme {
   /* Flux Colors */
-  --color-accent: var(--color-emerald-600);
-  --color-accent-content: var(--color-emerald-600);
+  --color-accent: var(--color-emerald-700);
+  --color-accent-content: var(--color-emerald-700);
   --color-accent-foreground: var(--color-white);
 
   /* Custom Colors */
@@ -242,4 +242,15 @@
   inherits: false;
   initial-value: 0deg;
   syntax: "<angle>";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

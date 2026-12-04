@@ -6,11 +6,13 @@ namespace App\Console\Commands;
 
 use App\Models\Article;
 use App\Notifications\PostArticleToTelegram as PostArticleToTelegramNotification;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Notifications\AnonymousNotifiable;
 
-#[\Illuminate\Console\Attributes\Description('Posts the latest shared article to Telegram')]
-#[\Illuminate\Console\Attributes\Signature('lcm:post-article-to-telegram')]
+#[Description('Posts the latest shared article to Telegram')]
+#[Signature('lcm:post-article-to-telegram')]
 final class PostArticleToTelegram extends Command
 {
     public function handle(AnonymousNotifiable $notifiable): void

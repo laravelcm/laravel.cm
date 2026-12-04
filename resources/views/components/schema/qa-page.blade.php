@@ -46,6 +46,7 @@
     ])->toArray();
 @endphp
 
+@if ($answers !== [])
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
@@ -54,26 +55,27 @@
       "@type": "QAPage",
       "mainEntity": {
         "@type": "Question",
-        "name": {{ Js::from($thread->title) }},
-        "text": {{ Js::from(strip_tags($thread->body)) }},
+        "name": {!! Js::encode($thread->title) !!},
+        "text": {!! Js::encode(strip_tags($thread->body)) !!},
         "answerCount": {{ $thread->replies_count ?? 0 }},
         "upvoteCount": {{ $thread->reactions_count ?? 0 }},
-        "dateCreated": {{ Js::from($thread->created_at->toIso8601String()) }},
+        "dateCreated": {!! Js::encode($thread->created_at->toIso8601String()) !!},
         "author": {
           "@type": "Person",
-          "name": {{ Js::from($thread->user->name) }},
-          "url": {{ Js::from(route('profile', $thread->user->username)) }}
+          "name": {!! Js::encode($thread->user->name) !!},
+          "url": {!! Js::encode(route('profile', $thread->user->username)) !!}
         },
         @if ($acceptedAnswer)
-        "acceptedAnswer": {!! json_encode($acceptedAnswer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!},
+        "acceptedAnswer": {!! Js::encode($acceptedAnswer, JSON_UNESCAPED_SLASHES) !!},
         @endif
-        "suggestedAnswer": {!! json_encode($answers, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        "suggestedAnswer": {!! Js::encode($answers, JSON_UNESCAPED_SLASHES) !!}
       }
     },
     {
       "@type": "BreadcrumbList",
-      "itemListElement": {!! json_encode($breadcrumbItems, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+      "itemListElement": {!! Js::encode($breadcrumbItems, JSON_UNESCAPED_SLASHES) !!}
     }
   ]
 }
 </script>
+@endif

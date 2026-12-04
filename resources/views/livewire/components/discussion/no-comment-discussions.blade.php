@@ -36,7 +36,7 @@ new class extends Component {
                 <li class="px-4 py-3">
                     <x-link
                         :href="route('discussions.show', $discussion)"
-                        class="text-gray-900 font-medium font-heading text-base/5 hover:underline hover:decoration-1 hover:decoration-primary-400 dark:text-white hover:text-primary-600 dark:hover:text-primary-500"
+                        class="text-gray-900 font-medium font-heading text-base/5 hover:underline hover:decoration-1 hover:decoration-primary-400 dark:text-white hover:text-primary-700 dark:hover:text-primary-500"
                     >
                         {{ $discussion->title }}
                     </x-link>

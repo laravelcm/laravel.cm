@@ -5,7 +5,10 @@ declare(strict_types=1);
 use App\Actions\User\UpdateUserProfileAction;
 use App\Events\EmailAddressWasChanged;
 use App\Livewire\Pages\Account\Index;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -31,6 +34,22 @@ describe(Index::class, function (): void {
 
         expect($this->user->name)->toBe('John Doe')
             ->and($this->user->username)->toBe($newUsername);
+    });
+
+    it('shows an uploaded avatar everywhere for an account that used another avatar source', function (): void {
+        Storage::fake('public');
+        $this->user->forceFill(['avatar_type' => 'avatar'])->save();
+
+        Livewire::test(Index::class)
+            ->set('form.username', 'member-'.$this->user->id)
+            ->set('form.avatar', UploadedFile::fake()->image('portrait.jpg'))
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $user = User::query()->findOrFail($this->user->id);
+
+        expect($user->avatar_type)->toBe('storage')
+            ->and($user->profile_photo_url)->toBe($user->getFirstMediaUrl('avatar'));
     });
 
     it("user can't update profil if required information was not send", function (): void {

@@ -30,7 +30,7 @@
     </div>
 
     <x-container class="line-x px-0">
-        <div x-data x-intersect="@this.call('loadMore')">
+        <div>
             <div class="grid *:border-b *:border-line sm:grid-cols-2 sm:[&>*:nth-child(odd)]:border-r lg:grid-cols-3 lg:[&>*:not(:nth-child(3n))]:border-r">
                 @foreach ($articles as $article)
                     <x-articles.card-author :$article wire:key="{{ $article->slug }}" />
@@ -38,7 +38,7 @@
             </div>
 
             @if ($articles->hasMorePages())
-                <p x-intersect="@this.call('loadMore')" class="py-12 flex items-center justify-center gap-4">
+                <p x-data x-intersect="$wire.loadMore()" wire:key="load-more-{{ $perPage }}" class="flex items-center justify-center gap-4 py-12">
                     <x-loader class="text-primary-600" aria-hidden="true" />
                     {{ __('global.loading') }}
                 </p>

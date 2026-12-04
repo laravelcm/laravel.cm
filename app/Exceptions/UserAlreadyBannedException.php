@@ -7,6 +7,6 @@ namespace App\Exceptions;
 use Exception;
 
 /**
- * @property string $message
+ * @property-read string $message
  */
 final class UserAlreadyBannedException extends Exception {}

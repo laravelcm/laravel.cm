@@ -8,12 +8,11 @@ use App\Data\ContributorData;
 use App\Data\ReleaseAuthorData;
 use App\Data\ReleaseData;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 
 final class GetGithubReleasesAction extends AbstractGithubApiAction
 {
-    private const string CACHE_KEY = 'github-releases.v2';
+    private const string CACHE_KEY = 'github-releases.v3';
 
     private const int MAX_RELEASES = 10;
 
@@ -28,11 +27,10 @@ final class GetGithubReleasesAction extends AbstractGithubApiAction
      */
     public function __invoke(): Collection
     {
-        /** @var Collection<int, ReleaseData> */
-        return Cache::flexible(
+        return $this->remember(
             key: self::CACHE_KEY,
-            ttl: [now()->addDays(3), now()->addDays(5)],
-            callback: fn (): Collection => $this->collect(),
+            ttl: now()->addDays(3),
+            toCollection: fn (array $payload): Collection => $this->collect($payload),
         );
     }
 
@@ -55,16 +53,11 @@ final class GetGithubReleasesAction extends AbstractGithubApiAction
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $payload
      * @return Collection<int, ReleaseData>
      */
-    private function collect(): Collection
+    private function collect(array $payload): Collection
     {
-        $payload = $this->fetch();
-
-        if ($payload === null) {
-            return collect();
-        }
-
         return collect($payload)
             ->reject(fn (array $release): bool => (bool) ($release['draft'] ?? false))
             ->take(self::MAX_RELEASES)

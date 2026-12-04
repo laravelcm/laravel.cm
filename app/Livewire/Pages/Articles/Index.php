@@ -49,6 +49,8 @@ final class Index extends Component
 
     public function render(): View
     {
+        seo(['description' => __('pages/article.meta_description')]);
+
         return view('livewire.pages.articles.index', [
             'articles' => Article::with([
                 'tags',
@@ -58,7 +60,7 @@ final class Index extends Component
                 ->withCount(['views', 'reactions'])
                 ->published()
                 ->orderByDesc('published_at')
-                ->forLocale($this->locale) // @phpstan-ignore-line
+                ->forLocale($this->locale)
                 ->simplePaginate(20),
             'tags' => Cache::tags('tags')->remember(
                 key: 'tags',

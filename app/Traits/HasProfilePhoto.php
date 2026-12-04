@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use App\Models\SocialAccount;
+use App\Services\MediaCacheService;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,14 +20,19 @@ trait HasProfilePhoto
 
     public function flushAvatarCache(): void
     {
-        Cache::forget(sprintf('user.%s.profile_photo_url', $this->id));
-
         $this->flushMediaCache('avatar');
+    }
+
+    public function flushMediaCache(?string $collection = null): void
+    {
+        Cache::memo()->forget(sprintf('user.%s.profile_photo_url', $this->id));
+
+        resolve(MediaCacheService::class)->flushCache($this, $collection);
     }
 
     protected function profilePhotoUrl(): Attribute
     {
-        return Attribute::get(fn (): string => Cache::remember(
+        return Attribute::get(fn (): string => Cache::memo()->remember(
             sprintf('user.%s.profile_photo_url', $this->id),
             now()->addYear(),
             fn (): string => $this->resolveProfilePhotoUrl()

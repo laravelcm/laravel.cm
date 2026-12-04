@@ -18,8 +18,12 @@ final class ThreadTableSeeder extends Seeder
     {
         $usersIds = User::query()->inRandomOrder()
             ->limit(20)
-            ->get()
-            ->modelKeys();
+            ->pluck('id')
+            ->all();
+
+        if ($usersIds === []) {
+            return;
+        }
 
         Thread::factory(['user_id' => array_rand($usersIds)])
             ->count(40)

@@ -13,7 +13,7 @@
     @endif
 
     <h2 class="mt-4 font-heading text-xl/7 font-semibold text-gray-900 dark:text-white">
-        <x-link :href="route('discussions.show', $discussion)" class="hover:text-primary-600">
+        <x-link :href="route('discussions.show', $discussion)" class="hover:text-primary-700 dark:hover:text-primary-500">
             {{ $discussion->title }}
         </x-link>
     </h2>

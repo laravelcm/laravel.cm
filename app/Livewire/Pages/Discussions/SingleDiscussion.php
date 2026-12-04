@@ -11,7 +11,6 @@ use App\Models\Discussion;
 use ArchTech\SEO\SEOManager;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 final class SingleDiscussion extends Component
@@ -26,14 +25,9 @@ final class SingleDiscussion extends Component
 
     public function mount(): void
     {
-        /** @var Discussion $discussion */
-        $discussion = Cache::remember(
-            key: 'discussion.'.$this->discussion->id,
-            ttl: now()->addDays(3),
-            callback: fn (): Discussion => $this->discussion->load('user:id,name,username,avatar_type', 'tags')
-        );
+        $this->discussion->load('user:id,name,username,avatar_type', 'tags');
 
-        views($discussion)->cooldown(now()->addHours(2))->record();
+        views($this->discussion)->cooldown(now()->addHours(2))->queue()->record();
 
         /** @var SEOManager $seoManager */
         $seoManager = seo();
@@ -45,8 +39,6 @@ final class SingleDiscussion extends Component
             ->twitterTitle($this->discussion->title)
             ->twitterDescription($this->discussion->excerpt(100))
             ->withUrl();
-
-        $this->discussion = $discussion;
     }
 
     public function edit(): void

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Models\Traits\HasPublicId;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,12 +26,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property-read Model $subject
  * @property-read User $user
  */
+#[Unguarded]
 final class Activity extends Model
 {
     use HasFactory;
     use HasPublicId;
-
-    protected $guarded = [];
 
     /**
      * @return \Illuminate\Support\Collection<string, Collection<int, Activity>>

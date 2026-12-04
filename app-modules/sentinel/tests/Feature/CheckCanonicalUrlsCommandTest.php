@@ -69,11 +69,11 @@ describe('sentinel:check-canonicals', function (): void {
 
     it('handles unreachable urls gracefully', function (): void {
         Http::fake([
-            'https://unreachable.test/*' => Http::throw(fn () => throw new RuntimeException('Connection refused')),
+            'https://unreachable.example/*' => Http::throw(fn (): never => throw new RuntimeException('Connection refused')),
         ]);
 
         $article = Article::factory()->approved()->create([
-            'canonical_url' => 'https://unreachable.test/post',
+            'canonical_url' => 'https://unreachable.example/post',
         ]);
 
         $this->artisan('sentinel:check-canonicals')
@@ -103,4 +103,21 @@ describe('sentinel:check-canonicals', function (): void {
 
         expect(ContentIssue::query()->count())->toBe(0);
     });
+
+    it('never requests a canonical url that targets a private address or plain http', function (string $canonicalUrl): void {
+        Http::fake();
+
+        Article::factory()->create(['canonical_url' => $canonicalUrl]);
+
+        $this->artisan('sentinel:check-canonicals')->assertSuccessful();
+
+        Http::assertNothingSent();
+    })->with([
+        'loopback' => 'https://127.0.0.1/admin',
+        'cloud metadata' => 'https://169.254.169.254/latest/meta-data',
+        'private network' => 'https://10.0.0.5/',
+        'ipv6 loopback' => 'https://[::1]/',
+        'localhost' => 'https://localhost/horizon',
+        'plain http' => 'http://example.com/post',
+    ]);
 });

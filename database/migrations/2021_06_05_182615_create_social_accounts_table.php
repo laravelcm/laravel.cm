@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('provider', 32);
             $table->string('provider_id');
-            $table->text('token')->nullable(); // Text because Facebook tokens can be greater than 255 characters
+            $table->text('token')->nullable();
             $table->string('avatar')->nullable();
 
             $table->timestamps();

@@ -6,10 +6,12 @@ use App\Actions\GetGithubContributorsAction;
 use App\Data\ContributorData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 describe(GetGithubContributorsAction::class, function (): void {
     beforeEach(function (): void {
         Cache::flush();
+        Sleep::fake();
     });
 
     it('fetches and hydrates all contributors from github', function (): void {

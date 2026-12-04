@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Laravelcm\Sentinel\Console;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Laravelcm\Sentinel\Actions\ScanContentAction;
 use Laravelcm\Sentinel\Contracts\Scannable;
 
-#[\Illuminate\Console\Attributes\Description('Scan content for quality issues (broken links, missing https, failed uploads)')]
-#[\Illuminate\Console\Attributes\Signature('sentinel:scan')]
+use function Laravel\Prompts\info;
+use function Laravel\Prompts\note;
+
+#[Description('Scan content for quality issues (broken links, missing https, failed uploads)')]
+#[Signature('sentinel:scan')]
 final class ScanContentQualityCommand extends Command
 {
     public function handle(ScanContentAction $action): int
@@ -32,16 +37,15 @@ final class ScanContentQualityCommand extends Command
 
                 if ($issues !== []) {
                     $totalIssues += count($issues);
-                    $id = (int) $model->getKey(); // @phpstan-ignore cast.int
-                    $this->line(sprintf('  [%s #%d] ', $name, $id).count($issues).' issue(s) detected');
+                    $key = $model->getKey();
+                    note(sprintf('[%s #%s] ', $name, is_scalar($key) ? $key : '').count($issues).' issue(s) detected');
                 }
             });
 
-            $this->components->info($name.' scan complete.');
+            info($name.' scan complete.');
         }
 
-        $this->newLine();
-        $this->components->info('Total issues detected: '.$totalIssues);
+        info('Total issues detected: '.$totalIssues);
 
         return self::SUCCESS;
     }

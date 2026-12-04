@@ -11,6 +11,9 @@ abstract class AbstractFilters
 {
     protected Builder $builder;
 
+    /**
+     * @var array<string, class-string<AbstractFilter>>
+     */
     protected array $filters = [];
 
     public function __construct(public Request $request) {}
@@ -31,13 +34,19 @@ abstract class AbstractFilters
         return $this;
     }
 
-    public function resolverFilter(string $filter): mixed
+    public function resolverFilter(string $filter): AbstractFilter
     {
         return new $this->filters[$filter];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getFilters(): array
     {
-        return array_filter($this->request->only(array_keys($this->filters)));
+        return array_filter(
+            $this->request->only(array_keys($this->filters)),
+            fn (mixed $value): bool => is_string($value) && filled($value),
+        );
     }
 }

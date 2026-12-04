@@ -18,11 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies('*');
+        $middleware->trustHosts(at: ['^localhost$']);
 
         $middleware->alias([
             'checkIfBanned' => AppMiddleware\CheckIfBanned::class,
         ]);
         $middleware->web(append: [
+            AppMiddleware\CheckIfBanned::class,
             AppMiddleware\LocaleMiddleware::class,
             AppMiddleware\CacheHeaders::class,
             AppMiddleware\Security\ContentSecurityPolicy::class,

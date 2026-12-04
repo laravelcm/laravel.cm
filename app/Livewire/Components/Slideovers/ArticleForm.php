@@ -55,6 +55,8 @@ final class ArticleForm extends SlideOverComponent
             ? Article::with('tags')->findOrFail($articleId)
             : new Article;
 
+        abort_if($article->exists && Auth::user()?->cannot('update', $article), 403);
+
         $this->article = $article;
 
         $this->form->setArticle($this->article);

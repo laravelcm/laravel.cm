@@ -51,12 +51,12 @@ final class Notifications extends SlideOverComponent
             variant: 'success',
         );
 
-        $this->dispatch('NotificationMarkedAsRead', Auth::user()->unreadNotifications()->count()); // @phpstan-ignore-line
+        $this->dispatch('NotificationMarkedAsRead', Auth::user()?->unreadNotifications()->count());
     }
 
     public function markAllAsRead(): void
     {
-        Auth::user()->unreadNotifications->markAsRead(); // @phpstan-ignore-line
+        Auth::user()?->unreadNotifications->markAsRead();
 
         Flux::toast(
             text: __('notifications.database.mark_all_as_read'),

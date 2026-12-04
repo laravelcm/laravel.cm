@@ -41,14 +41,14 @@
                 @endif
             </div>
             <x-markdown-content
-                class="mt-2 prose prose-green !prose-heading-off max-w-none space-y-3 text-gray-500 dark:text-gray-400 dark:prose-invert"
+                class="prose-heading-off! prose mt-2 max-w-none space-y-3 text-gray-500 prose-green dark:text-gray-400 dark:prose-invert"
                 :content="$reply->body"
             />
             <div class="mt-3 flex items-center justify-between">
                 @if (! $thread->isSolutionReply($reply))
                     @can('manage', $reply)
                         <flux:dropdown position="top" align="start">
-                            <flux:button size="xs" variant="ghost" icon="ellipsis-horizontal" inset="top bottom" />
+                            <flux:button size="xs" variant="ghost" icon="ellipsis-horizontal" inset="top bottom" :aria-label="__('actions.manage')" />
 
                             <flux:menu class="min-w-32">
                                 @can('update', $reply)
@@ -73,7 +73,7 @@
                     @endcan
 
                     @can('report', $reply)
-                        <livewire:components.report-spam :model="$reply" />
+                        <x-report-spam-button :model="$reply" />
                     @endcan
                 @endif
             </div>

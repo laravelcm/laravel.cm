@@ -56,7 +56,7 @@ pre code.torchlight .summary-caret {
   opacity: 1;
 }
 
-.torchlight summary:focus {
+.torchlight summary:focus:not(:focus-visible) {
   outline: none;
 }
 

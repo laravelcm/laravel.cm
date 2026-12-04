@@ -6,7 +6,7 @@
             <div class="space-y-3 px-4">
                 <flux:button
                     variant="primary"
-                    onclick="Livewire.dispatchTo('components.forum.reply-form', 'replyForm')"
+                    x-data x-on:click="Livewire.dispatchTo('components.forum.reply-form', 'replyForm')"
                     class="w-full border-0"
                 >
                     {{ __('pages/forum.reply_thread') }}
@@ -26,7 +26,7 @@
                             <x-user.avatar :user="$thread->user" size="sm" />
                             <div class="inline-flex flex-col gap-y-3 ring-1 ring-gray-200 bg-white py-3 px-1.5 rounded-full dark:bg-gray-800 dark:ring-white/20">
                                 <livewire:components.reactions
-                                    wire:key="$thread->id"
+                                    :key="'thread-reactions-'.$thread->id"
                                     :model="$thread"
                                     :with-place-holder="false"
                                     :with-background="false"
@@ -64,7 +64,7 @@
 
                             <x-markdown-content
                                 :content="$thread->body"
-                                class="mt-5 prose prose-emerald !prose-heading-off max-w-none text-gray-500 dark:text-gray-400 dark:prose-invert"
+                                class="prose-heading-off! prose mt-5 max-w-none text-gray-500 prose-emerald dark:text-gray-400 dark:prose-invert"
                             />
 
                             <div class="flex items-center justify-between gap-5">
@@ -85,7 +85,7 @@
                                 @endcan
 
                                 @can('report', $thread)
-                                    <livewire:components.report-spam :model="$thread" />
+                                    <x-report-spam-button :model="$thread" />
                                 @endcan
                             </div>
                         </div>
@@ -94,7 +94,7 @@
 
                 @if ($thread->replies->isNotEmpty())
                     @foreach ($thread->replies as $reply)
-                        <livewire:components.forum.reply wire:key="$reply->id" :$thread :$reply />
+                        <livewire:components.forum.reply :key="'reply-'.$reply->id" :$thread :$reply />
                     @endforeach
                 @endif
             </div>
@@ -107,7 +107,7 @@
                         <flux:callout.heading>{{ __('pages/forum.lock_thread') }}</flux:callout.heading>
                         <flux:callout.text>{{ __('pages/forum.old_thread') }}</flux:callout.text>
                         <x-slot name="actions">
-                            <flux:button onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })">
+                            <flux:button x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })">
                                 {{ __('pages/forum.new_thread') }}
                             </flux:button>
                         </x-slot>
@@ -120,11 +120,11 @@
             @guest
                 <p class="py-8 text-center text-gray-500 dark:text-gray-400 lg:py-12">
                     {{ __('global.need') }}
-                    <x-link :href="route('login')" class="text-primary-600 hover:text-primary-500 hover:underline">
+                    <x-link :href="route('login')" class="text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 hover:underline">
                         {{ __('pages/auth.login.page_title') }}
                     </x-link>
                     {{ __('global.or') }}
-                    <x-link :href="route('register')" class="text-primary-600 hover:text-primary-500 hover:underline">
+                    <x-link :href="route('register')" class="text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 hover:underline">
                         {{ __('pages/auth.register.page_title') }}
                     </x-link>
                     {{ __('pages/forum.collaborate_thread') }}
@@ -166,4 +166,8 @@
             </flux:button>
         </div>
     </flux:modal>
+
+    @auth
+        <livewire:components.report-spam />
+    @endauth
 </div>

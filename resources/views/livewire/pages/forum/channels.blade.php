@@ -3,7 +3,7 @@
         <div class="px-4">
             <flux:button
                 type="button"
-                onclick="{{ Auth::check() ? 'Livewire.dispatch(\'openPanel\', { component: \'components.slideovers.thread-form\' })' : 'Livewire.dispatch(\'redirectToLogin\') ' }}"
+                x-data x-on:click="{{ Auth::check() ? 'Livewire.dispatch(\'openPanel\', { component: \'components.slideovers.thread-form\' })' : 'Livewire.dispatch(\'redirectToLogin\') ' }}"
                 class="border-0 w-full"
                 variant="primary"
             >

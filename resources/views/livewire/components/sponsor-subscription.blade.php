@@ -23,7 +23,6 @@
         </div>
     </div>
 
-    <!-- Sponsoring Modal -->
     <flux:modal name="sponsoring" class="w-full sm:max-w-2xl">
         <div class="absolute inset-x-0 bottom-0 h-1/3 z-0">
             <x-grid-background class="pattern-mask text-gray-300/50 dark:text-white/10" aria-hidden="true" />
@@ -74,13 +73,13 @@
                     <flux:field>
                         <flux:label>{{ __('validation.attributes.amount') }}</flux:label>
                         <flux:input.group>
-                            <flux:select wire:model="form.currency" class="max-w-fit">
+                            <flux:select wire:model="form.currency" class="max-w-fit" :aria-label="__('validation.attributes.currency')">
                                 <flux:select.option value="xaf">XAF</flux:select.option>
                                 <flux:select.option value="eur">EUR</flux:select.option>
                                 <flux:select.option value="usd">USD</flux:select.option>
                             </flux:select>
 
-                            <flux:input wire:model="form.amount" />
+                            <flux:input wire:model="form.amount" :aria-label="__('validation.attributes.amount')" />
                         </flux:input.group>
 
                         <flux:error name="form.amount" />

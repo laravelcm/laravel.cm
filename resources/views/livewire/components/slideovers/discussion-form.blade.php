@@ -5,7 +5,7 @@
     <div class="space-y-6">
         <div class="text-sm leading-6">
             <p class="text-gray-500 dark:text-gray-400">{{ __('global.rule_advise') }}</p>
-            <x-link :href="route('rules')" class="inline-flex items-center gap-1.5 text-primary-500 hover:text-primary-600 hover:underline">
+            <x-link :href="route('rules')" class="inline-flex items-center gap-1.5 text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400 hover:underline">
                 {{ __('global.read_rules') }}
                 <x-untitledui-arrow-block-right class="size-4" stroke-width="1.5" aria-hidden="true" />
             </x-link>

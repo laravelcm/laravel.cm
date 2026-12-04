@@ -13,8 +13,7 @@ final class CheckIfBanned
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // @phpstan-ignore-next-line
-        if (Auth::check() && Auth::user()->banned()) {
+        if (Auth::user()?->banned() === true) {
             Auth::logout();
 
             return to_route('login')->withErrors([

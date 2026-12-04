@@ -56,7 +56,7 @@ return [
     ],
 
     'heading_permalink' => [
-        'html_class' => 'anchor mr-2 !text-primary-500 !no-underline hover:!text-primary-500 focus:outline-none',
+        'html_class' => 'anchor mr-2 text-primary-500! no-underline! hover:text-primary-500! focus:outline-hidden',
         'fragment_prefix' => '',
         'id_prefix' => '',
         'symbol' => '#',
@@ -66,7 +66,7 @@ return [
         'username' => [
             'prefix' => '@',
             'pattern' => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w)',
-            'generator' => config('app.url').'/@%s',
+            'generator' => config()->string('app.url').'/@%s',
         ],
     ],
 

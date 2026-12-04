@@ -29,7 +29,7 @@ final class FeedAggregator
                     return $item->latest_creation ?? $item->created_at;
                 }
 
-                return $item->updated_at; // @phpstan-ignore-line
+                return $item->updated_at;
             })
             ->values()
             ->take(50);

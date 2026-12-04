@@ -38,7 +38,7 @@ final class Threads extends Component
     public function threads(): LengthAwarePaginator
     {
         return Thread::with('channels', 'solutionReply')
-            ->scopes('withViewsCount')
+            ->withViewsCount()
             ->withCount('replies')
             ->where('user_id', Auth::id())
             ->latest()

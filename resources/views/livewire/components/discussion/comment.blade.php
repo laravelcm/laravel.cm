@@ -25,7 +25,7 @@
                     type="button"
                     wire:click="delete"
                     wire:confirm="{{ __('pages/discussion.confirm_comment_remove') }}"
-                    class="inline-flex items-center text-xs leading-5 text-red-500 hover:underline focus:outline-hidden"
+                    class="inline-flex min-h-6 items-center text-xs/5 text-red-500 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                     {{ __('actions.delete') }}
                 </button>
@@ -43,7 +43,7 @@
                 wire:click="toggleLike"
             @endif
             @class([
-                'inline-flex items-center mt-4 gap-2 text-sm hover:text-rose-500',
+                'inline-flex min-h-6 items-center mt-4 gap-2 text-sm hover:text-rose-500',
                 'text-rose-500' => $count > 0,
                 'text-gray-500 dark:text-gray-400' => $count === 0,
             ])

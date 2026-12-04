@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
 
     'channel_title' => 'Forum :channel',
+    'meta_description' => 'Ask your questions about Laravel, PHP and their ecosystem, and get answers from the developers of the community.',
     'channel_selector' => 'Select a channel',
     'channel_placeholder' => 'Find a channel',
     'channel_lists' => 'All',

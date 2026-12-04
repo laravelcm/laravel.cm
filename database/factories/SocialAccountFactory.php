@@ -16,8 +16,6 @@ final class SocialAccountFactory extends Factory
 
     public function definition(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 }

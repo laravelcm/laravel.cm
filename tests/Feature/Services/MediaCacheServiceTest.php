@@ -36,12 +36,12 @@ describe(MediaCacheService::class, function (): void {
     });
 
     it('uses cached URL on subsequent calls', function (): void {
-        $media = $this->user->addMedia($this->testFile)
+        $this->user->addMedia($this->testFile)
             ->toMediaCollection('avatar');
 
         $firstUrl = $this->service->getCachedMediaUrl($this->user, 'avatar');
 
-        $media->delete();
+        $this->user->media()->delete();
 
         $secondUrl = $this->service->getCachedMediaUrl($this->user, 'avatar');
 
@@ -79,6 +79,20 @@ describe(MediaCacheService::class, function (): void {
 
         expect($originalUrl)->not->toBeNull()
             ->and(Cache::has($this->user->getCacheKey('avatar')))->toBeTrue();
+    });
+
+    it('flushes a collection and leaves the rest of the cache alone', function (): void {
+        $this->user->addMedia($this->testFile)
+            ->toMediaCollection('avatar');
+
+        Cache::put('unrelated', 'kept');
+        $this->service->getCachedMediaUrl($this->user, 'avatar');
+
+        $this->user->media()->delete();
+        $this->service->flushCache($this->user, 'avatar');
+
+        expect($this->service->getCachedMediaUrl($this->user->fresh(), 'avatar'))->toBeNull()
+            ->and(Cache::get('unrelated'))->toBe('kept');
     });
 
     it('respects cache TTL configuration', function (): void {

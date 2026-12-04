@@ -22,7 +22,7 @@ final class ReplyFactory extends Factory
             'body' => fake()->text(),
             'user_id' => User::factory(),
             'replyable_id' => Thread::factory(),
-            'replyable_type' => Thread::class,
+            'replyable_type' => (new Thread)->getMorphClass(),
         ];
     }
 }

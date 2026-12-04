@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Arr;
 use NotificationChannels\Telegram\TelegramChannel;
 use NotificationChannels\Telegram\TelegramMessage;
 
@@ -32,18 +33,20 @@ final class NewSponsorPaymentNotification extends Notification implements Should
     public function toTelegram(): TelegramMessage
     {
         return TelegramMessage::create()
-            ->to(config('services.telegram-bot-api.channel'))
+            ->to(config()->string('services.telegram-bot-api.channel'))
             ->content($this->content())
             ->button('Voir les sponsors', route('sponsors'));
     }
 
     private function content(): string
     {
+        $metadata = $this->transaction->metadata ?? [];
+
         $content = "*Nouveau paiement de Sponsoring enregistré!*\n\n";
-        $content .= 'Auteur: '.$this->transaction->getMetadata('merchant')['name']."\n";
+        $content .= 'Auteur: '.Arr::string($metadata, 'merchant.name')."\n";
         $content .= 'Montant: '.$this->transaction->amount;
 
-        if ($this->transaction->getMetadata('merchant')['laravel_cm_id']) {
+        if (Arr::get($metadata, 'merchant.laravel_cm_id')) {
             $content .= 'Profil Laravel Cameroun: [@'.$this->transaction->user?->username.']('.route('profile', $this->transaction->user?->username).')';
         }
 

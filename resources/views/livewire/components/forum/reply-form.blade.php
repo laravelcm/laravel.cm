@@ -1,7 +1,7 @@
-<div x-data="{ open: @entangle('show').live }" class="relative py-10">
+<div x-data="{ open: $wire.entangle('show') }" class="relative py-10">
     <div class="flex items-center justify-center">
         <div class="w-full max-w-3xl mx-auto">
-            <button type="button" @click="open = true" class="relative bg-white rounded-xl px-6 py-5 ring-1 ring-gray-200 flex items-center w-full gap-5 hover:ring-gray-300 dark:ring-white/20 dark:hover:ring-white/10 dark:bg-gray-800 dark:hover:bg-white/10 focus:outline-hidden transition duration-200 ease-in-out">
+            <button type="button" wire:click="open" class="relative flex w-full items-center gap-5 rounded-xl bg-white px-6 py-5 ring-1 ring-gray-200 transition duration-200 ease-in-out hover:ring-gray-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-800 dark:ring-white/20 dark:hover:bg-white/10 dark:hover:ring-white/10">
                 <x-user.avatar :user="auth()->user()" />
                 <span class="text-sm leading-6 text-gray-500 dark:text-gray-300">
                     {{ __('pages/forum.reply_message') }}
@@ -10,7 +10,7 @@
             <div class="mt-5 text-center">
                 <p class="text-sm leading-5 text-gray-500 dark:text-gray-400">
                     {{ __('pages/forum.prevent_text_one') }}
-                    <x-link :href="route('rules')" class="font-medium text-primary-600 hover:text-primary-500">
+                    <x-link :href="route('rules')" class="font-medium text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400">
                         {{ __('pages/forum.rules') }}
                     </x-link>
                     {{ __('pages/forum.prevent_text_two') }}
@@ -40,7 +40,7 @@
                 >
                     <form wire:submit="save" class="flex h-full flex-col divide-y divide-gray-200/60 dark:divide-white/10">
                         <div class="flex items-center px-4 py-3 gap-2">
-                            <x-untitledui-corner-up-right class="size-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                            <x-untitledui-corner-up-right class="size-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300 truncate">
                                 {{ __('Répondre au sujet') }}
                             </span>
@@ -53,7 +53,7 @@
                                 <livewire:markdown-editor
                                     wire:key="reply-form-{{ $reply?->id ?? 'new' }}-{{ now()->timestamp }}"
                                     wire:model="body"
-                                    :placeholder="__('Laissez votre commentaire...')"
+                                    :placeholder="__('pages/forum.reply_message')"
                                     :rows="8"
                                 />
 

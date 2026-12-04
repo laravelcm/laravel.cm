@@ -22,9 +22,11 @@ use App\Traits\HasTags;
 use App\Traits\Reactable;
 use App\Traits\RecordsActivity;
 use Carbon\CarbonInterface;
+use CyrildeWit\EloquentViewable\Concerns\InteractsWithViews;
 use CyrildeWit\EloquentViewable\Contracts\Viewable;
-use CyrildeWit\EloquentViewable\InteractsWithViews;
 use Database\Factories\DiscussionFactory;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -58,6 +60,8 @@ use Spatie\Sitemap\Tags\Url;
  * @property-read Collection<int, Reaction> $reactions
  */
 #[UsePolicy(DiscussionPolicy::class)]
+#[Unguarded]
+#[RouteKey('slug')]
 final class Discussion extends Model implements Feedable, ReactableInterface, ReplyInterface, Scannable, Sitemapable, SpamReportableContract, SubscribeInterface, Viewable
 {
     use HasAuthor;
@@ -79,10 +83,9 @@ final class Discussion extends Model implements Feedable, ReactableInterface, Re
     use RecordsActivity;
     use Searchable;
 
-    protected $guarded = [];
-
-    protected bool $removeViewsOnDelete = true;
-
+    /**
+     * @return \Illuminate\Support\Collection<int, self>
+     */
     public static function getFeedItems(): \Illuminate\Support\Collection
     {
         return self::with(['user', 'tags', 'replies'])
@@ -107,14 +110,12 @@ final class Discussion extends Model implements Feedable, ReactableInterface, Re
         ];
     }
 
+    /**
+     * @return DiscussionQueryBuilder<self>
+     */
     public function newEloquentBuilder($query): DiscussionQueryBuilder
     {
         return new DiscussionQueryBuilder($query);
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
     }
 
     public function subject(): string

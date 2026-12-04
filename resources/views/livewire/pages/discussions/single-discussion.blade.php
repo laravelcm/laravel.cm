@@ -67,7 +67,7 @@
                                 <div class="py-4 flex items-center gap-4">
                                     @can('manage', $discussion)
                                         <flux:dropdown position="top" align="start">
-                                            <flux:button size="xs" variant="ghost" icon="ellipsis-horizontal" />
+                                            <flux:button size="xs" variant="ghost" icon="ellipsis-horizontal" :aria-label="__('actions.manage')" />
 
                                             <flux:menu>
                                                 @can('update', $discussion)
@@ -94,7 +94,7 @@
                                     @endcan
 
                                     @can('report', $discussion)
-                                        <livewire:components.report-spam :model="$discussion" />
+                                        <x-report-spam-button :model="$discussion" />
                                     @endcan
                                 </div>
                             </div>
@@ -165,4 +165,8 @@
             </flux:button>
         </div>
     </flux:modal>
+
+    @auth
+        <livewire:components.report-spam />
+    @endauth
 </x-container>

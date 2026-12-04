@@ -1,7 +1,7 @@
 <x-layouts.auth-card>
     <div class="w-full max-w-sm space-y-8">
         <div class="space-y-6">
-            <flux:heading level="2" class="text-center font-heading" size="xl">
+            <flux:heading level="1" class="text-center font-heading" size="xl">
                 {{ __('pages/auth.login.title') }}
             </flux:heading>
 
@@ -15,6 +15,7 @@
                 :label="__('validation.attributes.email')"
                 type="email"
                 wire:model="form.email"
+                autocomplete="email"
                 placeholder="email@gmail.com"
             />
 
@@ -27,7 +28,7 @@
                     </flux:link>
                 </div>
 
-                <flux:input type="password" placeholder="*******" wire:model="form.password" />
+                <flux:input type="password" placeholder="*******" wire:model="form.password" autocomplete="current-password" />
             </flux:field>
 
             <flux:checkbox :label="__('pages/auth.login.remember_me')" wire:model="form.remember" />

@@ -13,21 +13,5 @@ final class UserObserver
         if ($user->isDirty(['avatar_type', 'name'])) {
             $user->flushAvatarCache();
         }
-
-        $avatar_type = 'avatar';
-
-        $media = $user->getMedia('avatar')->first();
-
-        if ($media) {
-            $avatar_type = 'storage';
-        }
-
-        if (! $media && $user->providers->isNotEmpty()) {
-            $avatar_type = $user->providers->first()->provider;
-        }
-
-        $user->saveQuietly([
-            'avatar_type' => $avatar_type,
-        ]);
     }
 }

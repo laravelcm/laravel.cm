@@ -1,6 +1,6 @@
 <x-layouts.auth-card>
     <div class="w-full max-w-sm space-y-6">
-        <flux:heading level="2" class="text-center font-heading" size="xl">
+        <flux:heading level="1" class="text-center font-heading" size="xl">
             {{ __('pages/auth.reset.page_title') }}
         </flux:heading>
 
@@ -10,6 +10,7 @@
                 :placeholder="__('validation.attributes.email')"
                 type="email"
                 wire:model="email"
+                autocomplete="email"
                 required
             />
 
@@ -19,6 +20,7 @@
                 type="password"
                 placeholder="*******"
                 wire:model="password"
+                autocomplete="new-password"
                 required
             />
 
@@ -27,6 +29,7 @@
                 type="password"
                 placeholder="*******"
                 wire:model="password_confirmation"
+                autocomplete="new-password"
                 required
             />
 

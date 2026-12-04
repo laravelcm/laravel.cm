@@ -15,6 +15,7 @@ use Livewire\Form;
 use NotchPay\NotchPay;
 use NotchPay\Payment;
 use Throwable;
+use UnexpectedValueException;
 
 final class SponsorForm extends Form
 {
@@ -68,8 +69,7 @@ final class SponsorForm extends Form
         ]);
 
         try {
-            /** @var object{authorization_url: string, transaction: object} $payload */
-            $payload = Payment::initialize([
+            $payment = fluent(Payment::initialize([
                 'amount' => $this->amount,
                 'email' => $this->email,
                 'name' => $this->name,
@@ -77,30 +77,38 @@ final class SponsorForm extends Form
                 'reference' => $transaction->id,
                 'callback' => route('notchpay-callback'),
                 'description' => __('Soutien de la communauté Laravel & PHP Cameroun.'),
-            ]);
+            ]));
 
             $transaction->update([
-                'transaction_reference' => $payload->transaction->reference, // @phpstan-ignore-line
-                'status' => $payload->transaction->status, // @phpstan-ignore-line
-                'fees' => $payload->transaction->fees->fee ?? 0,
+                'transaction_reference' => $payment->get('transaction.reference'),
+                'status' => $payment->get('transaction.status'),
+                'fees' => $payment->get('transaction.fees.fee', 0),
                 'metadata' => [
-                    'currency' => $payload->transaction->currency, // @phpstan-ignore-line
-                    'reference' => $payload->transaction->reference, // @phpstan-ignore-line
+                    'currency' => $payment->get('transaction.currency'),
+                    'reference' => $payment->get('transaction.reference'),
                     'merchant' => [
-                        'reference' => $payload->transaction->merchant_reference, // @phpstan-ignore-line
-                        'customer' => $payload->transaction->customer, // @phpstan-ignore-line
+                        'reference' => $payment->get('transaction.merchant_reference'),
+                        'customer' => $payment->get('transaction.customer'),
                         'name' => $this->name,
                         'email' => $this->email,
                         'laravel_cm_id' => Auth::id(),
                         'profile' => $this->profile,
                     ],
-                    'initiated_at' => $payload->transaction->created_at, // @phpstan-ignore-line
-                    'description' => $payload->transaction->description, // @phpstan-ignore-line
+                    'initiated_at' => $payment->get('transaction.created_at'),
+                    'description' => $payment->get('transaction.description'),
                     'for' => PaymentType::SPONSORING->value,
                 ],
             ]);
 
-            return $payload->authorization_url;
+            $authorizationUrl = $payment->get('authorization_url');
+
+            throw_unless(
+                is_string($authorizationUrl) && $authorizationUrl !== '',
+                UnexpectedValueException::class,
+                'NotchPay returned no authorization url.',
+            );
+
+            return $authorizationUrl;
         } catch (Throwable $throwable) {
             $transaction->update(['status' => TransactionStatus::Failed]);
 

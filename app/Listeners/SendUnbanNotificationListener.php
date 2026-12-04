@@ -9,9 +9,6 @@ use App\Jobs\SendUnbanEmailJob;
 
 final class SendUnbanNotificationListener
 {
-    /**
-     * Handle the event.
-     */
     public function handle(UserUnbannedEvent $event): void
     {
         dispatch(new SendUnbanEmailJob($event->user));

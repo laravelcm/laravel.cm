@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pages\Auth;
 
+use App\Livewire\Traits\RateLimitsByIp;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Password;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Layout('layouts.base')]
 final class ForgotPassword extends Component
 {
+    use RateLimitsByIp;
+
     #[Validate('required|string|email')]
     public string $email = '';
 
@@ -21,19 +24,13 @@ final class ForgotPassword extends Component
     {
         $this->validate();
 
-        $status = Password::sendResetLink(
-            $this->only('email')
-        );
+        $this->ensureIpIsNotRateLimited(bucket: 'forgot-password', maxAttempts: 5, decaySeconds: 600, field: 'email');
 
-        if ($status !== Password::RESET_LINK_SENT) {
-            $this->addError('email', __($status));
-
-            return;
-        }
+        Password::sendResetLink($this->only('email'));
 
         $this->reset('email');
 
-        Flux::toast(text: __($status), variant: 'success');
+        Flux::toast(text: __(Password::RESET_LINK_SENT), variant: 'success');
     }
 
     public function render(): View

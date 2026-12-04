@@ -16,7 +16,7 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 {{ $slot }}
             </p>
-            <div class="mt-1.5 whitespace-nowrap text-sm text-gray-400 dark:text-gray-500">
+            <div class="mt-1.5 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                 <time datetime="{{ $date->format('Y-m-d') }}">
                     {{ $date->diffForHumans() }}
                 </time>

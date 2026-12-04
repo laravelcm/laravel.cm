@@ -11,14 +11,12 @@ use Spatie\MediaLibrary\HasMedia;
 
 final readonly class MediaCacheService
 {
-    public function getCachedMediaUrl(HasCachedMediaInterface&HasMedia $model, string $collection, ?string $conversion = null): ?string
+    public function getCachedMediaUrl(HasCachedMediaInterface&HasMedia $model, string $collection): ?string
     {
-        $cacheKey = $this->buildCacheKey($model, $collection, $conversion);
-
         return Cache::remember(
-            $cacheKey,
+            $model->getCacheKey($collection),
             $model->getCacheTtl(),
-            fn (): ?string => $this->resolveMediaUrl($model, $collection, $conversion)
+            fn (): ?string => $model->getFirstMedia($collection)?->getUrl()
         );
     }
 
@@ -31,28 +29,8 @@ final readonly class MediaCacheService
         }
     }
 
-    private function resolveMediaUrl(HasMedia $model, string $collection, ?string $conversion = null): ?string
-    {
-        $media = $model->getFirstMedia($collection); // @phpstan-ignore-line
-
-        if (! $media) {
-            return null;
-        }
-
-        return filled($conversion) ? $media->getUrl($conversion) : $media->getUrl();
-    }
-
-    private function buildCacheKey(HasCachedMediaInterface $model, string $collection, ?string $conversion = null): string
-    {
-        $suffix = filled($conversion) ? '.'.$conversion : '';
-
-        return $model->getCacheKey($collection).$suffix;
-    }
-
     private function flushCollectionCache(HasCachedMediaInterface $model, string $collection): void
     {
-        $baseKey = $model->getCacheKey($collection);
-
-        resolve(CacheInvalidationService::class)->invalidateByPattern($baseKey);
+        Cache::forget($model->getCacheKey($collection));
     }
 }

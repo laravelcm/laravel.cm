@@ -18,35 +18,35 @@
   "@graph": [
     {
       "@type": "Article",
-      "headline": {{ Js::from($article->title) }},
-      "description": {{ Js::from($article->excerpt(160)) }},
-      "image": {{ Js::from($article->getFirstMediaUrl('media') ?: asset('/images/socialcard.png')) }},
-      "datePublished": {{ Js::from($article->published_at?->toIso8601String()) }},
-      "dateModified": {{ Js::from($article->updated_at->toIso8601String()) }},
+      "headline": {!! Js::encode($article->title) !!},
+      "description": {!! Js::encode($article->excerpt(160)) !!},
+      "image": {!! Js::encode($article->getFirstMediaUrl('media') ?: asset('/images/socialcard.png')) !!},
+      "datePublished": {!! Js::encode($article->published_at?->toIso8601String()) !!},
+      "dateModified": {!! Js::encode($article->updated_at->toIso8601String()) !!},
       "author": {
         "@type": "Person",
-        "name": {{ Js::from($article->user->name) }},
-        "url": {{ Js::from(route('profile', $article->user->username)) }}
+        "name": {!! Js::encode($article->user->name) !!},
+        "url": {!! Js::encode(route('profile', $article->user->username)) !!}
       },
       "publisher": {
         "@type": "Organization",
         "name": "Laravel Cameroun",
         "logo": {
           "@type": "ImageObject",
-          "url": {{ Js::from(asset('/images/logo.svg')) }}
+          "url": {!! Js::encode(asset('/images/favicons/android-chrome-384x384.png')) !!}
         }
       },
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": {{ Js::from($article->canonicalUrl()) }}
+        "@id": {!! Js::encode($article->canonicalUrl()) !!}
       },
       "wordCount": {{ str_word_count(strip_tags($article->body)) }},
-      "articleBody": {{ Js::from(strip_tags($article->body)) }},
-      "keywords": {{ Js::from($article->tags->pluck('name')->implode(', ')) }}
+      "articleBody": {!! Js::encode(Str::limit(strip_tags($article->body), 5000)) !!},
+      "keywords": {!! Js::encode($article->tags->pluck('name')->implode(', ')) !!}
     },
     {
       "@type": "BreadcrumbList",
-      "itemListElement": {!! json_encode($breadcrumbItems, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+      "itemListElement": {!! Js::encode($breadcrumbItems, JSON_UNESCAPED_SLASHES) !!}
     }
   ]
 }

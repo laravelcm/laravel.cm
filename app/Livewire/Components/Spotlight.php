@@ -62,7 +62,7 @@ final class Spotlight extends Component
         $params = array_merge(['query' => $query], $resolvedDependencies);
 
         /** @var Collection<int, SpotlightSearchResult> $results */
-        $results = app()->call([$command, $method], $params); // @phpstan-ignore argument.type
+        $results = app()->call($command->{$method}(...), $params);
 
         $this->dependencyQueryResults = $results
             ->map(fn (SpotlightSearchResult $result): array => [

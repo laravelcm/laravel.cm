@@ -25,7 +25,7 @@ new class extends Component
         tabindex="-1"
     >
         <x-untitledui-log-out-02
-            class="hidden size-5 text-gray-400 dark:gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-300 lg:block"
+            class="hidden size-5 text-gray-500 group-hover:text-gray-700 lg:block dark:text-gray-400 dark:group-hover:text-gray-300"
             stroke-width="1.5"
             aria-hidden="true"
         />

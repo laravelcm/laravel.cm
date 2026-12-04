@@ -6,7 +6,7 @@ body {
 body {
   padding-top: var(--banner-height);
 }
-input {
+input:not(.sr-only) {
   width: 100%;
 }
 

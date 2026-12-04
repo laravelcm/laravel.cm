@@ -26,7 +26,7 @@
                                 @else
                                     <div
                                         class="size-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                                        <flux:icon.user class="size-10 text-gray-400 dark:text-gray-500" />
+                                        <flux:icon.user class="size-10 text-gray-500 dark:text-gray-400" />
                                     </div>
                                 @endif
 

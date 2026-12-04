@@ -44,7 +44,7 @@
                         type="button"
                         variant="primary"
                         class="border-0"
-                        onclick="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })"
+                        x-data x-on:click="Livewire.dispatch('openPanel', { component: 'components.slideovers.thread-form' })"
                     >
                         {{ __('global.launch_modal.discussion_action') }}
                     </flux:button>

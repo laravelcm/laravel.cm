@@ -5,8 +5,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-accent: var(--color-emerald-600);
-  --color-accent-content: var(--color-emerald-600);
+  --color-accent: var(--color-emerald-700);
+  --color-accent-content: var(--color-emerald-700);
   --color-accent-foreground: var(--color-white);
 }
 @layer theme {
@@ -19,3 +19,4 @@
 
 @source '../../../../app/Filament';
 @source '../../../../resources/views/filament';
+@source '../../../../vendor/awcodes/filament-badgeable-column';

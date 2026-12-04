@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Laravelcm\Gamify\Traits;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Number;
@@ -21,9 +20,6 @@ use Throwable;
  */
 trait HasReputations
 {
-    /**
-     * Give reputation point to payee
-     */
     public function givePoint(PointType $pointType): bool
     {
         if (! $pointType->qualifier()) {
@@ -40,8 +36,6 @@ trait HasReputations
     }
 
     /**
-     * Undo last given point for a subject model
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException
      * @throws Throwable
@@ -59,18 +53,14 @@ trait HasReputations
     }
 
     /**
-     * Reputations of user relation
-     *
-     * @return HasMany<User, $this>
+     * @return HasMany<Reputation, $this>
      */
     public function reputations(): HasMany
     {
-        return $this->hasMany(config('gamify.reputation_model'), 'payee_id'); // @phpstan-ignore-line
+        return $this->hasMany(Reputation::class, 'payee_id');
     }
 
     /**
-     * Store a reputation for point
-     *
      * @throws InvalidPayeeModelException
      * @throws PointSubjectNotSetException
      * @throws PointsNotDefinedException
@@ -86,9 +76,6 @@ trait HasReputations
         return true;
     }
 
-    /**
-     * Give point to a user
-     */
     public function addPoint(int $point = 1): static
     {
         $this->increment($this->getReputationField(), $point);
@@ -96,9 +83,6 @@ trait HasReputations
         return $this;
     }
 
-    /**
-     * Reduce a user point
-     */
     public function reducePoint(int $point = 1): static
     {
         $this->decrement($this->getReputationField(), $point);
@@ -106,9 +90,6 @@ trait HasReputations
         return $this;
     }
 
-    /**
-     * Reset a user point to zero
-     */
     public function resetPoint(): static
     {
         $this->forceFill([$this->getReputationField() => 0])->save();
@@ -116,9 +97,6 @@ trait HasReputations
         return $this;
     }
 
-    /**
-     * Get user reputation point
-     */
     public function getPoints(bool $formatted = false): int|string
     {
         $point = $this->{$this->getReputationField()};
@@ -126,20 +104,13 @@ trait HasReputations
         return $formatted ? (string) Number::abbreviate($point) : (int) $point;
     }
 
-    /**
-     * Get the reputation column name
-     */
     protected function getReputationField(): string
     {
-        // @phpstan-ignore-next-line
         return property_exists($this, 'reputationColumn')
             ? $this->reputationColumn
             : 'reputation';
     }
 
-    /**
-     * Check for duplicate point allowed
-     */
     protected function isDuplicatePointAllowed(PointType $pointType): bool
     {
         return property_exists($pointType, 'allowDuplicates')

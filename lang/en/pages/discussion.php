@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
 
     'title' => 'All discussion topics',
+    'meta_description' => 'Talk with the community about development, tools and working as a developer in Cameroon.',
+    'sort_by' => 'Sort discussions',
     'contributors' => [
         'top' => 'Top contributors',
         'description' => 'The people who started the most discussions on the site.',

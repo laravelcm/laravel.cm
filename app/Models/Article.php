@@ -11,15 +11,15 @@ use App\Models\Traits\HasAuthor;
 use App\Models\Traits\HasLocaleScope;
 use App\Models\Traits\HasPublicId;
 use App\Models\Traits\HasSlug;
-use App\Observers\ArticleObserver;
 use App\Policies\ArticlePolicy;
 use App\Traits\HasTags;
 use App\Traits\Reactable;
 use App\Traits\RecordsActivity;
 use Carbon\CarbonInterface;
+use CyrildeWit\EloquentViewable\Concerns\InteractsWithViews;
 use CyrildeWit\EloquentViewable\Contracts\Viewable;
-use CyrildeWit\EloquentViewable\InteractsWithViews;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,8 +62,9 @@ use Spatie\Sitemap\Tags\Url;
  * @property-read CarbonInterface $updated_at
  * @property-read Collection<int, Tag> $tags
  */
-#[ObservedBy(ArticleObserver::class)]
 #[UsePolicy(ArticlePolicy::class)]
+#[Unguarded]
+#[RouteKey('slug')]
 final class Article extends Model implements Feedable, HasMedia, ReactableInterface, Scannable, Sitemapable, Viewable
 {
     use HasAuthor;
@@ -80,13 +81,8 @@ final class Article extends Model implements Feedable, HasMedia, ReactableInterf
     use RecordsActivity;
     use Searchable;
 
-    protected $guarded = [];
-
-    protected bool $removeViewsOnDelete = true;
-
     public static function nextForSharing(): ?self
     {
-        // @phpstan-ignore-next-line
         return self::notShared()
             ->published()
             ->orderBy('published_at')
@@ -95,13 +91,15 @@ final class Article extends Model implements Feedable, HasMedia, ReactableInterf
 
     public static function nexForSharingToTelegram(): ?self
     {
-        // @phpstan-ignore-next-line
         return self::published()
             ->whereNull('tweet_id')
             ->orderBy('published_at', 'asc')
             ->first();
     }
 
+    /**
+     * @return \Illuminate\Support\Collection<int, self>
+     */
     public static function getFeedItems(): \Illuminate\Support\Collection
     {
         return self::with(['user', 'tags'])
@@ -157,11 +155,9 @@ final class Article extends Model implements Feedable, HasMedia, ReactableInterf
         return $feedItem;
     }
 
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
-
+    /**
+     * @return ArticleQueryBuilder<self>
+     */
     public function newEloquentBuilder($query): ArticleQueryBuilder
     {
         return new ArticleQueryBuilder($query);
@@ -223,12 +219,12 @@ final class Article extends Model implements Feedable, HasMedia, ReactableInterf
 
     public function nextArticle(): ?self
     {
-        return self::published()->where('id', '>', $this->id)->orderBy('id')->first(); // @phpstan-ignore-line
+        return self::published()->where('id', '>', $this->id)->orderBy('id')->first();
     }
 
     public function previousArticle(): ?self
     {
-        return self::published()->where('id', '<', $this->id)->orderByDesc('id')->first(); // @phpstan-ignore-line
+        return self::published()->where('id', '<', $this->id)->orderByDesc('id')->first();
     }
 
     public function readTime(): int

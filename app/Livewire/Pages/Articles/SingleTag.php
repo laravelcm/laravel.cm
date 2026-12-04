@@ -28,7 +28,7 @@ final class SingleTag extends Component
                 ->withCount(['views', 'reactions'])
                 ->published()
                 ->orderByDesc('published_at')
-                ->forLocale($this->locale) // @phpstan-ignore-line
+                ->forLocale($this->locale)
                 ->paginate($this->perPage),
         ])->title(__('Tag ~ :name', ['name' => $this->tag->name]));
     }

@@ -52,7 +52,7 @@
                     </div>
 
                     <x-link :href="route('articles.show', $article->slug)" class="mt-2 block">
-                        <h3 class="font-heading text-lg font-semibold text-gray-900 hover:text-primary-600 dark:text-white dark:hover:text-primary-500">
+                        <h3 class="font-heading text-lg font-semibold text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
                             {{ $article->title }}
                         </h3>
                         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">

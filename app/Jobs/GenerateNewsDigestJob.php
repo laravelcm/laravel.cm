@@ -13,6 +13,8 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\UniqueFor;
 use Illuminate\Support\Facades\Cache;
@@ -21,17 +23,17 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Sleep;
 use JsonException;
 use Laravel\Ai\Enums\Lab;
-use Laravel\Ai\Streaming\Events\StreamEnd;
-use Laravel\Ai\Streaming\Events\TextDelta;
-use Laravel\Ai\Streaming\Events\ToolCall;
-use Laravel\Ai\Streaming\Events\ToolResult;
 use Throwable;
 
-#[Timeout(600)]
-#[UniqueFor(900)]
+#[Connection('redis-long')]
+#[Queue('long')]
+#[Timeout(3300)]
+#[UniqueFor(3600)]
 final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
+
+    private const int LAST_PASS_START_SECONDS = 2880;
 
     /**
      * @param  array<int, string>  $sources
@@ -52,7 +54,7 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
         $batches = array_chunk($this->sources, max(1, $this->batchSize));
         $totalSources = count($this->sources);
         $today = Date::now()->translatedFormat('l j F Y');
-        $startTime = microtime(true);
+        $startedAt = Date::now();
 
         $this->log(['type' => 'init', 'provider' => $this->provider, 'model' => $this->model, 'sources' => $totalSources, 'passes' => count($batches)]);
 
@@ -62,6 +64,12 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
 
         foreach ($batches as $batchIndex => $batchSources) {
             $batchNumber = $batchIndex + 1;
+
+            if ($startedAt->diffInSeconds(Date::now()) > self::LAST_PASS_START_SECONDS) {
+                $this->log(['type' => 'error', 'message' => 'Temps imparti atteint, les sources restantes sont ignorées']);
+
+                break;
+            }
 
             if (! $isFirstBatch) {
                 $this->log(['type' => 'pause', 'seconds' => 60]);
@@ -74,30 +82,15 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
 
             try {
                 $batchStartTime = microtime(true);
-                $responseText = '';
-
-                $stream = NewsWriter::make()->stream(
-                    $prompt,
-                    provider: $lab,
-                    model: $this->model,
-                    timeout: 300,
+                $responseText = NewsWriter::readStream(
+                    NewsWriter::make()->stream(
+                        $prompt,
+                        provider: $lab,
+                        model: $this->model,
+                        timeout: 300,
+                    ),
+                    fn (string $url, bool $successful) => $this->log(['type' => 'source_result', 'url' => $url, 'success' => $successful]),
                 );
-
-                /** @var list<string> $pendingUrls */
-                $pendingUrls = [];
-
-                foreach ($stream as $event) {
-                    if ($event instanceof ToolCall) {
-                        $pendingUrls[] = $event->toolCall->arguments['url'] ?? 'unknown';
-                    } elseif ($event instanceof ToolResult) {
-                        $url = array_shift($pendingUrls) ?? 'unknown';
-                        $this->log(['type' => 'source_result', 'url' => $url, 'success' => $event->successful]);
-                    } elseif ($event instanceof TextDelta) {
-                        $responseText .= $event->delta;
-                    } elseif ($event instanceof StreamEnd) {
-                        // Stream ended for this batch
-                    }
-                }
 
                 $elapsed = (int) round(microtime(true) - $batchStartTime);
                 $articles = NewsWriter::parseResponse($responseText);
@@ -116,7 +109,7 @@ final class GenerateNewsDigestJob implements ShouldBeUnique, ShouldQueue
             $isFirstBatch = false;
         }
 
-        $totalElapsed = (int) round(microtime(true) - $startTime);
+        $totalElapsed = (int) $startedAt->diffInSeconds(Date::now());
 
         if ($allArticles === []) {
             $this->complete(0, $totalElapsed);

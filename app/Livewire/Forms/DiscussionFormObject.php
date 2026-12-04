@@ -6,13 +6,13 @@ namespace App\Livewire\Forms;
 
 use App\Models\Discussion;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Form;
 
 final class DiscussionFormObject extends Form
 {
+    #[Locked]
     public ?int $id = null;
-
-    public ?int $user_id = null;
 
     public string $title = '';
 
@@ -27,11 +27,7 @@ final class DiscussionFormObject extends Form
 
     public function setDiscussion(Discussion $discussion): void
     {
-        /** @var int $authId */
-        $authId = auth()->id();
-
         $this->id = $discussion->id;
-        $this->user_id = $discussion->user_id ?? $authId;
         $this->title = $discussion->title ?? '';
         $this->slug = $discussion->slug ?? '';
 
@@ -46,7 +42,6 @@ final class DiscussionFormObject extends Form
     protected function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
             'title' => ['required', 'string', 'min:10'],
             'slug' => [
                 'required',

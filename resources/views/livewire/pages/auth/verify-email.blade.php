@@ -59,7 +59,7 @@ new class extends Component {
                         <form wire:submit="logout">
                             <button
                                 type="submit"
-                                class="text-sm text-gray-500 dark:text-gray-300 underline decoration-1 decoration-dotted hover:text-gray-900 focus:outline-hidden dark:hover:text-white"
+                                class="text-sm text-gray-500 underline decoration-dotted decoration-1 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-300 dark:hover:text-white"
                             >
                                 {{ __('global.logout') }}
                             </button>

@@ -7,7 +7,7 @@
 @php
     $activeClasses = active(
         routes: $activeLinks,
-        activeClass: 'text-primary-600 hover:text-primary-500',
+        activeClass: 'text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400',
         defaultClass: 'text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white'
    );
 @endphp

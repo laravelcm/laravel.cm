@@ -1,11 +1,5 @@
-<div class="flex flex-1 items-end justify-end">
-    <div class="opacity-0 group-hover:opacity-100">
-        <flux:button size="xs" variant="danger" wire:click="confirmReport">
-            {{ __('pages/forum.report_spam') }}
-        </flux:button>
-    </div>
-
-    <flux:modal :name="$this->getModalName()" class="max-w-md">
+<div>
+    <flux:modal :name="\App\Livewire\Components\ReportSpam::MODAL_NAME" class="max-w-md">
         <div>
             <flux:heading size="lg">{{ __('pages/forum.report_spam') }}</flux:heading>
             <flux:subheading>
@@ -22,6 +16,7 @@
                 :placeholder="__('pages/forum.report_spam_reason_placeholder')"
                 rows="4"
             />
+            <flux:error name="form" />
         </div>
 
         <div class="mt-6 flex gap-2 justify-end">

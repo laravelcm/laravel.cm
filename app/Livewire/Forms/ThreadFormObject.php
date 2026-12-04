@@ -6,13 +6,13 @@ namespace App\Livewire\Forms;
 
 use App\Models\Thread;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Form;
 
 final class ThreadFormObject extends Form
 {
+    #[Locked]
     public ?int $id = null;
-
-    public ?int $user_id = null;
 
     public string $title = '';
 
@@ -27,11 +27,7 @@ final class ThreadFormObject extends Form
 
     public function setThread(Thread $thread): void
     {
-        /** @var int $authId */
-        $authId = auth()->id();
-
         $this->id = $thread->id;
-        $this->user_id = $thread->user_id ?? $authId;
         $this->title = $thread->title ?? '';
         $this->slug = $thread->slug ?? '';
 
@@ -46,7 +42,6 @@ final class ThreadFormObject extends Form
     protected function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
             'title' => ['required', 'string', 'min:10'],
             'slug' => [
                 'required',

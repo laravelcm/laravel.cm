@@ -5,7 +5,7 @@
 <x-feeds.feed :date="$activity->created_at">
     <x-slot:icon>
         <x-untitledui-help-circle
-            class="size-5 text-gray-400 dark:text-gray-500"
+            class="size-5 text-gray-500 dark:text-gray-400"
             stroke-width="1.5"
             aria-hidden="true"
         />
@@ -14,7 +14,7 @@
     {{ __('pages/account.activities.create_thread') }}
     <x-link
         :href="route('forum.show', $activity->subject)"
-        class="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-600"
+        class="font-medium text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-600"
     >
         {{ $activity->subject->title }}
     </x-link>

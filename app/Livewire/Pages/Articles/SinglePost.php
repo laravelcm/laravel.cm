@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Articles;
 
 use App\Models\Article;
-use App\Models\User;
 use ArchTech\SEO\SEOManager;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -19,24 +18,19 @@ final class SinglePost extends Component
 
     public function mount(): void
     {
-        /** @var User $user */
         $user = Auth::user();
 
-        /** @var Article $article */
-        $article = Cache::rememberForever(
-            key: 'article.'.$this->article->id.'.'.$this->article->created_at->timestamp,
-            callback: fn (): Article => $this->article
-                ->load('user:id,name,username,avatar_type', 'tags', 'media')
-                ->loadCount('views'),
-        );
+        $article = $this->article
+            ->load('user:id,name,username,avatar_type', 'tags', 'media')
+            ->loadCount('views');
 
         abort_unless(
-            $article->isPublished() || ($user && $article->isAuthoredBy($user)) || ($user && $user->hasAnyRole(['admin', 'moderator'])), // @phpstan-ignore-line
+            $article->isPublished() || ($user && $article->isAuthoredBy($user)) || ($user && $user->hasAnyRole(['admin', 'moderator'])),
             404
         );
 
         if ($article->isPublished()) {
-            views($article)->cooldown(now()->addHours(2))->record();
+            views($article)->cooldown(now()->addHours(2))->queue()->record();
         }
 
         $mediaUrl = $article->getFirstMediaUrl('media');
@@ -52,10 +46,15 @@ final class SinglePost extends Component
             ->twitterTitle(Str::limit($article->title, 60, ''))
             ->twitterDescription($article->excerpt(160))
             ->twitterImage($image)
-            ->url($article->canonicalUrl());
+            ->url($article->canonicalUrl())
+            ->type('article');
+
+        if ($article->published_at instanceof CarbonInterface) {
+            $seoManager->tag('article:published_time', $article->published_at->toIso8601String());
+        }
 
         if ($article->isNotPublished()) {
-            $seoManager->meta('robots', 'noindex, nofollow');
+            $seoManager->rawTag('robots', '<meta name="robots" content="noindex, nofollow">');
         }
 
         $this->article = $article;

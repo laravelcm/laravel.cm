@@ -30,7 +30,7 @@ describe(MediaObserver::class, function (): void {
         $article = Article::factory()->create();
 
         $media = new Media([
-            'model_type' => get_class($article),
+            'model_type' => $article->getMorphClass(),
             'model_id' => $article->id,
             'collection_name' => 'images',
             'name' => 'test',

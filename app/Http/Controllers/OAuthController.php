@@ -10,8 +10,8 @@ use App\Traits\HasSocialite;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Socialite\Contracts\User as SocialUser;
 use Laravel\Socialite\Two\InvalidStateException;
+use Laravel\Socialite\Two\User as SocialUser;
 
 final class OAuthController extends Controller
 {
@@ -37,10 +37,14 @@ final class OAuthController extends Controller
             return to_route('login');
         }
 
+        if (! $socialiteUser instanceof SocialUser) {
+            return to_route('login')
+                ->withErrors(__("La connexion via :provider n'est pas disponible", ['provider' => e($provider)]));
+        }
+
         try {
             $user = User::findOrCreateSocialUserProvider($socialiteUser, $provider);
         } catch (ModelNotFoundException $modelNotFoundException) {
-            // @phpstan-ignore-next-line
             return $this->userNotFound($socialiteUser->getRaw(), $modelNotFoundException->getMessage());
         }
 
@@ -58,9 +62,12 @@ final class OAuthController extends Controller
         return redirect('/dashboard');
     }
 
-    private function userNotFound(User $socialUser, string $errorMessage): RedirectResponse
+    /**
+     * @param  array<array-key, mixed>  $socialData
+     */
+    private function userNotFound(array $socialData, string $errorMessage): RedirectResponse
     {
-        session(['socialData' => $socialUser->toArray()]);
+        session(['socialData' => $socialData]);
 
         return to_route('register')->withErrors($errorMessage);
     }
@@ -79,8 +86,8 @@ final class OAuthController extends Controller
         }
 
         $user->providers()
-            ->where('provider', $provider)
-            ->update([
+            ->firstWhere('provider', $provider)
+            ?->update([
                 'token' => $socialiteUser->token,
                 'avatar' => $socialiteUser->avatar,
             ]);

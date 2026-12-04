@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Models\Article;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\Notification;
@@ -14,6 +15,9 @@ final class PendingArticlesNotification extends Notification
 {
     use Queueable;
 
+    /**
+     * @param  Collection<int, Article>  $pendingArticles
+     */
     public function __construct(public Collection $pendingArticles) {}
 
     public function via(mixed $notifiable): array
@@ -26,7 +30,7 @@ final class PendingArticlesNotification extends Notification
         $message = $this->content();
 
         return TelegramMessage::create()
-            ->to(config('services.telegram-bot-api.channel'))
+            ->to(config()->string('services.telegram-bot-api.channel'))
             ->content($message);
     }
 
@@ -41,11 +45,11 @@ final class PendingArticlesNotification extends Notification
             $messages .= __(
                 "[@:username](:profile_url) a soumit l'article [:title](:url) le: :date\n\n",
                 [
-                    'username' => $article->user?->username,
-                    'profile_url' => route('profile', $article->user?->username),
+                    'username' => $article->user->username,
+                    'profile_url' => route('profile', $article->user->username),
                     'title' => $article->title,
                     'url' => route('articles.show', $article->slug),
-                    'date' => $article->submitted_at->translatedFormat('d M Y'),
+                    'date' => $article->submitted_at?->translatedFormat('d M Y'),
                 ]
             );
         }

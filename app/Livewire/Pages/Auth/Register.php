@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Pages\Auth;
 
 use App\Livewire\Forms\RegisterForm;
+use App\Livewire\Traits\RateLimitsByIp;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -20,10 +21,14 @@ use Livewire\Component;
 #[Layout('layouts.base')]
 final class Register extends Component
 {
+    use RateLimitsByIp;
+
     public RegisterForm $form;
 
     public function register(): void
     {
+        $this->ensureIpIsNotRateLimited(bucket: 'register', maxAttempts: 20, decaySeconds: 600, field: 'form.email');
+
         $this->form->validate();
 
         $this->form->createUser();
@@ -46,8 +51,8 @@ final class Register extends Component
             ttl: now()->addWeek(),
             callback: fn (): Collection => User::query()
                 ->select('id', 'email_verified_at', 'username', 'avatar_type', 'name')
-                ->scopes('verifiedUsers')
-                ->inRandomOrder() // @phpstan-ignore-line
+                ->verifiedUsers()
+                ->inRandomOrder()
                 ->take(10)
                 ->get()
         );

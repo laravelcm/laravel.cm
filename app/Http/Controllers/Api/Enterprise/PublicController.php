@@ -16,7 +16,7 @@ final class PublicController extends Controller
     public function featured(): AnonymousResourceCollection
     {
         $enterprises = Enterprise::query()
-            ->scopes('featured')
+            ->featured()
             ->limit(6)
             ->get();
 
@@ -25,7 +25,7 @@ final class PublicController extends Controller
 
     public function paginate(Request $request): EnterpriseResourceCollection
     {
-        $filters = $request->query();
+        $filters = $request->query->all();
 
         $enterprises = Enterprise::query()
             ->filters($request)

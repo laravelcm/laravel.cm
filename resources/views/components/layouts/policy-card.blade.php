@@ -9,7 +9,7 @@
                             @class([
                                 'flex items-center gap-2 text-sm font-medium hover:underline hover:decoration-1 hover:decoration-dotted',
                                 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white' => ! request()->routeIs($route),
-                                'text-primary-600 dark:text-primary-500' => request()->routeIs($route),
+                                'text-primary-700 dark:text-primary-500' => request()->routeIs($route),
                             ])
                         >
                             {{ __("global.navigation.{$route}") }}

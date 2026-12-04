@@ -49,8 +49,8 @@ final class SponsorSubscription extends Component
     {
         /** @var Collection<int, Transaction> $transactions */
         $transactions = Transaction::with(['user', 'user.media'])
-            ->scopes('complete')
-            ->get(['id', 'user_id', 'metadata']); // @phpstan-ignore-line
+            ->complete()
+            ->get(['id', 'user_id', 'metadata']);
 
         return $transactions->unique(function (Transaction $transaction): string|int {
             /** @var string $email */

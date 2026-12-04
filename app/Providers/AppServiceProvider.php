@@ -9,6 +9,7 @@ use App\Models\Discussion;
 use App\Models\Reply;
 use App\Models\Thread;
 use App\Models\User;
+use App\Observers\MediaObserver;
 use App\Policies\NotificationPolicy;
 use App\Spotlight\Commands;
 use App\Spotlight\SpotlightManager;
@@ -24,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -31,12 +33,19 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use TailwindMerge\Contracts\TailwindMergeContract;
+use TailwindMerge\TailwindMerge;
 
 final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(SpotlightManager::class);
+        $this->app->singleton(SpotlightManager::class);
+        $this->app->singleton(TailwindMergeContract::class, fn (): TailwindMergeContract => TailwindMerge::factory()
+            ->withConfiguration(config()->array('tailwind-merge', []))
+            ->withCache(Cache::store('array'))
+            ->make());
 
         $this->registerBladeDirective();
         $this->registerLocaleDate();
@@ -90,6 +99,8 @@ final class AppServiceProvider extends ServiceProvider
 
         Model::automaticallyEagerLoadRelationships();
 
+        Media::observe(MediaObserver::class);
+
         Relation::enforceMorphMap([
             'article' => Article::class,
             'discussion' => Discussion::class,
@@ -129,19 +140,19 @@ final class AppServiceProvider extends ServiceProvider
 
     protected function configureSeo(): void
     {
-        /** @var SEOManager $seoManager */
-        $seoManager = seo();
-
-        $seoManager
-            ->title(
-                default: __('pages/home.title'),
-                modify: fn (string $title): string => $title.' | '.__('global.site_name')
-            )
-            ->description(default: __('global.site_description'))
-            ->image(default: fn (): string => asset('images/socialcard.png'))
-            ->site('Laravel.cm')
-            ->locale(app()->getLocale())
-            ->twitterSite('@laravelcm');
+        $this->app->resolving('seo', static function (SEOManager $seoManager): void {
+            $seoManager
+                ->title(
+                    default: fn (): string => __('pages/home.title'),
+                    modify: fn (string $title): string => $title.' | '.__('global.site_name')
+                )
+                ->description(default: fn (): string => __('global.site_description'))
+                ->image(default: fn (): string => asset('images/socialcard.png'))
+                ->url(default: fn (): string => request()->integer('page') > 1 ? request()->url().'?page='.request()->integer('page') : request()->url())
+                ->locale(default: fn (): string => app()->getLocale() === 'en' ? 'en_US' : 'fr_FR')
+                ->site('Laravel.cm')
+                ->twitterSite('@laravelcm');
+        });
     }
 
     protected function configureCommands(): void

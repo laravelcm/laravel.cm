@@ -21,9 +21,6 @@ if (! function_exists('active')) {
 }
 
 if (! function_exists('is_active')) {
-    /**
-     * Determines if the given routes are active.
-     */
     function is_active(string ...$routes): bool
     {
         return (bool) call_user_func_array([resolve(Illuminate\Routing\Router::class), 'is'], $routes);
@@ -70,7 +67,9 @@ if (! function_exists('replace_links')) {
 if (! function_exists('get_current_theme')) {
     function get_current_theme(): string
     {
-        return Auth::user() ? Auth::user()->setting('theme', 'light') : 'light';
+        $theme = Auth::user()?->setting('theme', 'light');
+
+        return is_string($theme) ? $theme : 'light';
     }
 }
 
@@ -95,7 +94,7 @@ if (! function_exists('getFilter')) {
      */
     function getFilter(string $key, array $filters = [], string $default = 'recent'): string
     {
-        $filter = (string) request($key);
+        $filter = request()->string($key)->toString();
 
         return in_array($filter, $filters) ? $filter : $default;
     }
@@ -103,8 +102,6 @@ if (! function_exists('getFilter')) {
 
 if (! function_exists('route_to_reply_able')) {
     /**
-     * Returns the route for the replyAble.
-     *
      * @param  Thread|Discussion  $replyAble
      */
     function route_to_reply_able(mixed $replyAble): string

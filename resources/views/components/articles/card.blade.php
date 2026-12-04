@@ -45,7 +45,7 @@
             </time>
         </div>
         <x-link :href="route('articles.show', $article)" class="group relative mt-4 flex items-center justify-between gap-2">
-            <h4 class="text-lg font-bold font-heading leading-6 text-gray-900 transition duration-200 ease-in-out dark:text-white dark:group-hover:text-primary-500 group-hover:text-primary-600 lg:text-xl">
+            <h4 class="text-lg font-bold font-heading leading-6 text-gray-900 transition duration-200 ease-in-out dark:text-white dark:group-hover:text-primary-500 group-hover:text-primary-700 lg:text-xl">
                 {{ $article->title }}
             </h4>
             <span class="absolute inset-0"></span>

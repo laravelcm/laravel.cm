@@ -16,19 +16,12 @@ use Stringable;
 
 final class TorchlightExtension extends BaseExtension implements ExtensionInterface, NodeRendererInterface
 {
-    /**
-     * This method just proxies to our base class, but the
-     * signature has to match Commonmark V2.
-     */
     public function register(EnvironmentBuilderInterface $environment): void
     {
         $this->bind($environment, 'addRenderer');
     }
 
     /**
-     * This method just proxies to our base class, but the
-     * signature has to match Commonmark V2.
-     *
      * @return mixed|string|Stringable|null
      */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer)
@@ -37,8 +30,6 @@ final class TorchlightExtension extends BaseExtension implements ExtensionInterf
     }
 
     /**
-     * V2 Code node classes.
-     *
      * @return string[]
      */
     protected function codeNodes(): array
@@ -49,9 +40,6 @@ final class TorchlightExtension extends BaseExtension implements ExtensionInterf
         ];
     }
 
-    /**
-     * Get the string content from a V2 node.
-     */
     protected function getLiteralContent(Node $node): string
     {
         /** @var FencedCode|IndentedCode $node */

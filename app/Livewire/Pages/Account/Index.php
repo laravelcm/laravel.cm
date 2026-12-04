@@ -68,6 +68,8 @@ final class Index extends Component
 
             $user->addMedia($this->form->avatar->getRealPath())
                 ->toMediaCollection('avatar');
+
+            $user->forceFill(['avatar_type' => 'storage']);
         }
 
         resolve(UpdateUserProfileAction::class)->execute(

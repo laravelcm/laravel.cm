@@ -64,7 +64,7 @@ final class ArticleFormObject extends Form
                 'max:255',
                 Rule::unique('articles', 'slug')->ignore($this->id),
             ],
-            'canonical_url' => ['nullable', 'url', 'max:255'],
+            'canonical_url' => ['nullable', 'url:https', 'max:255'],
             'is_draft' => ['required', 'boolean'],
             'published_at' => [
                 Rule::requiredIf(fn (): bool => ! $this->is_draft),

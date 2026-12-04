@@ -48,7 +48,8 @@
         <button
             @click="slideLeft()"
             type="button"
-            class="flex size-8 items-center justify-center rounded-full text-gray-400 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:bg-gray-950/75 dark:hover:bg-gray-900 dark:text-gray-500"
+            aria-label="{{ __('global.scroll_left') }}"
+            class="flex size-8 items-center justify-center rounded-full text-gray-500 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-950/75 dark:text-gray-400 dark:hover:bg-gray-900"
         >
             <x-untitledui-chevron-left class="size-6" aria-hidden="true" />
         </button>
@@ -76,7 +77,8 @@
         <button
             @click="slideRight()"
             type="button"
-            class="flex size-8 items-center justify-center rounded-full text-gray-400 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden dark:bg-gray-950/75 dark:hover:bg-gray-900 dark:text-gray-500"
+            aria-label="{{ __('global.scroll_right') }}"
+            class="flex size-8 items-center justify-center rounded-full text-gray-500 transition duration-200 ease-in-out hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-950/75 dark:text-gray-400 dark:hover:bg-gray-900"
         >
             <x-untitledui-chevron-right class="size-6" aria-hidden="true" />
         </button>

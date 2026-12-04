@@ -50,6 +50,33 @@ describe('Authentication', function (): void {
         $this->assertGuest();
     });
 
+    test('a banned user is signed out on the next page', function (): void {
+        $this->actingAs(User::factory()->create(['banned_at' => now()]));
+
+        $this->get(route('forum.index'))->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    });
+
+    test('an address that keeps failing cannot sign in anymore', function (): void {
+        $user = User::factory()->create();
+
+        foreach (range(1, 30) as $attempt) {
+            Livewire::test(Login::class)
+                ->set('form.email', sprintf('guess-%d@example.com', $attempt))
+                ->set('form.password', 'wrong-password')
+                ->call('login');
+        }
+
+        Livewire::test(Login::class)
+            ->set('form.email', $user->email)
+            ->set('form.password', 'password')
+            ->call('login')
+            ->assertHasErrors('form.email');
+
+        $this->assertGuest();
+    });
+
     test('users can logout', function (): void {
         $user = User::factory()->create();
 

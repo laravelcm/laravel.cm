@@ -1,7 +1,7 @@
-<x-app-layout>
+<x-app-layout :title="trim(View::yieldContent('code').' '.View::yieldContent('title'))">
     <x-container class="py-24 lg:py-32 lg:max-w-xl">
         <div class="text-center">
-            <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">
+            <p class="text-sm font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-500">
                 {{ __('global.error_title') }}
                 @yield('code')
             </p>
@@ -114,7 +114,7 @@
                 </li>
             </ul>
             <div class="mt-8">
-                <x-link :href="route('home')" class="font-medium text-primary-600 hover:text-primary-500">
+                <x-link :href="route('home')" class="font-medium text-primary-700 dark:text-primary-500 hover:text-primary-800 dark:hover:text-primary-400">
                     {{ __('global.back_home') }}
                     <span aria-hidden="true">&rarr;</span>
                 </x-link>

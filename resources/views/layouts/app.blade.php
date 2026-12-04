@@ -7,7 +7,7 @@
     <div id="main-site" class="flex min-h-screen flex-col justify-between">
         <x-layouts.header />
 
-        <main class="relative z-20 w-full flex-1">
+        <main id="main-content" tabindex="-1" class="relative z-20 w-full flex-1 focus:outline-hidden">
             {{ $slot }}
         </main>
 

@@ -16,11 +16,16 @@ final class DiscussionTableSeeder extends Seeder
 
     public function run(): void
     {
-        $usersIds = User::all()->modelKeys();
+        $usersIds = User::query()->pluck('id')->all();
         $tagsIds = Tag::query()
             ->whereJsonContains('concerns', ['discussion'])
-            ->get()
-            ->modelKeys();
+            ->pluck('id')
+            ->all();
+
+        if ($usersIds === [] || $tagsIds === []) {
+            return;
+        }
+
         $discussions = Discussion::factory()->count(20)->create([
             'user_id' => array_rand($usersIds),
         ]);

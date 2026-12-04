@@ -21,19 +21,11 @@ trait HasReplies
 
     public function deleteReplies(): void
     {
-        // We need to explicitly iterate over the replies and delete them
-        // separately because all related models need to be deleted.
         foreach ($this->replies()->get() as $reply) {
             $reply->delete();
         }
 
         $this->unsetRelation('replies');
-    }
-
-    public function solutionReplyUrl(): string
-    {
-        // @phpstan-ignore-next-line
-        return $this->getPathUrl().('#reply-'.$this->solution_reply_id);
     }
 
     public function isConversationOld(): bool
@@ -57,11 +49,6 @@ trait HasReplies
     }
 
     /**
-     * It's important to name the relationship the same as the method because otherwise
-     * eager loading of the polymorphic relationship will fail on queued jobs.
-     *
-     * @see https://github.com/laravelio/laravel.io/issues/350
-     *
      * @return MorphMany<Reply, $this>
      */
     public function replies(): MorphMany

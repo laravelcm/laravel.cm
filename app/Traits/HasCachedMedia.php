@@ -14,7 +14,7 @@ trait HasCachedMedia
         return sprintf(
             '%s.%d.media.%s',
             mb_strtolower(class_basename($this)),
-            $this->getKey(),
+            $this->id,
             $collection
         );
     }
@@ -34,8 +34,8 @@ trait HasCachedMedia
         return ['default'];
     }
 
-    public function getCachedMediaUrl(string $collection, ?string $conversion = null): ?string
+    public function getCachedMediaUrl(string $collection): ?string
     {
-        return resolve(MediaCacheService::class)->getCachedMediaUrl($this, $collection, $conversion);
+        return resolve(MediaCacheService::class)->getCachedMediaUrl($this, $collection);
     }
 }

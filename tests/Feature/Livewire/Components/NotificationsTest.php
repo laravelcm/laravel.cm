@@ -152,9 +152,6 @@ describe(Notifications::class, function (): void {
     });
 });
 
-/**
- * Helper function to create a database notification
- */
 function createNotification(User $user, ?NotificationType $type = null, array $extraData = []): DatabaseNotification
 {
     $type = $type ?? NotificationType::Mention;
