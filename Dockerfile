@@ -4,7 +4,7 @@ ARG NODE_VERSION=24
 #---------------------------------
 # Base Image
 #---------------------------------
-FROM serversideup/php:8.5-frankenphp-bookworm@sha256:0e3a63d81cb4e6381368cad2423abcc9d42f6e0252c539b11345eee7aee0df0f AS base
+FROM serversideup/php:8.6-frankenphp-bookworm@sha256:c33735d8b39623c40508cc22222c1a2f7a1486a76ba158e25824997d9d52ebd1 AS base
 
 ENV HEALTHCHECK_PATH="/up"
 
